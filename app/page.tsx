@@ -521,6 +521,7 @@ export default function Home() {
             <a href="#projects">JerseyOS</a>
             <a href="#projects">SunShot AI</a>
             <a href="#revector">ReVector AI</a>
+            <a href="https://vexora.atheriouslabs.com/">VEXORA — Artwork &amp; Vector Production</a>
           </div>
           <div>
             <h4>Company</h4>
