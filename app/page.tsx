@@ -3,45 +3,38 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
-  ArrowDown,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  Atom,
-  BriefcaseBusiness,
   Check,
-  CircuitBoard,
   Code2,
-  Cpu,
+  Compass,
   Github,
-  Globe2,
   Grid,
   Home as HomeIcon,
   Image as ImageIcon,
+  Layers,
   Linkedin,
   Mail,
-  MessageSquare,
   Mic,
   Music,
-  Network,
   Phone,
   Play,
-  Search,
+  Scale,
   Send,
   Settings,
   ShieldCheck,
   Sparkles,
-  Trophy,
-  Video,
+  Sun,
+  User,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import CherryWaveform from "./components/CherryWaveform";
-import CosmicCanvas from "./components/CosmicCanvas";
+import AmbientPrismCanvas from "./components/AmbientPrismCanvas";
 import IntroSplash from "./components/IntroSplash";
-import Navbar, { type ChapterAccent } from "./components/Navbar";
+import Navbar, { type ChapterTheme } from "./components/Navbar";
 import QuoteModal, { type CurrencyCode, type QuoteMode } from "./components/QuoteModal";
+import ServiceWheel, { type ServiceItem } from "./components/ServiceWheel";
 import {
-  AtheriousLogoMark,
   BangladeshConstellation,
   EmailBrandIcon,
   FacebookBrandIcon,
@@ -51,25 +44,34 @@ import {
   WhatsAppBrandIcon,
 } from "./components/SocialIcons";
 
-const CHAPTER_ACCENTS: ChapterAccent[] = [
-  "blue",
-  "orange",
+const CHAPTER_THEMES: ChapterTheme[] = [
+  "sapphire",
+  "amber",
   "gold",
   "crimson",
-  "violet",
+  "amethyst",
   "platinum",
 ];
 
 const CHAPTER_IDS = ["home", "sunshot", "lexglobal", "cherry", "solutions", "about"];
 
+const DOCK_ITEMS = [
+  { id: "home", label: "01 Atherious Labs", Icon: Compass },
+  { id: "sunshot", label: "02 SunShot AI", Icon: Sun },
+  { id: "lexglobal", label: "03 LexGlobal BD", Icon: Scale },
+  { id: "cherry", label: "04 Cherry AI", Icon: Mic },
+  { id: "solutions", label: "05 Services & Pricing", Icon: Layers },
+  { id: "about", label: "06 About & Contact", Icon: User },
+];
+
 const SUNSHOT_MODES: Record<string, { label: string; reply: string }> = {
   create: {
     label: "AI Image Generation",
-    reply: "4K photorealistic orbital concept rendered in 1.8s.",
+    reply: "4K photorealistic concept rendered in 1.8s.",
   },
   video: {
     label: "AI Video Creation",
-    reply: "Cinematic 60fps sequence synthesized with volumetric lighting.",
+    reply: "60fps studio sequence synthesized with volumetric light.",
   },
   code: {
     label: "Smart Coding",
@@ -84,33 +86,35 @@ const SUNSHOT_MODES: Record<string, { label: string; reply: string }> = {
 const CHERRY_PROMPTS = [
   "“Hey Cherry, brief my morning schedule & launch SunShot.”",
   "“Hey Cherry, dim studio lights & play ambient focus.”",
-  "“Hey Cherry, draft investor update to Atherious team.”",
+  "“Hey Cherry, send investor brief to Atherious team.”",
 ];
 
-const SERVICES = [
+const SERVICES: ServiceItem[] = [
   {
     id: "flagship-3d",
-    badge: "Most Popular",
+    shortLabel: "FLAGSHIP\n4K WEB",
     title: "Flagship 4K & 3D Web",
     subtitle: "Cinematic WebGL, GSAP & Next.js",
     bdt: "৳45,000",
     usd: "$390",
     unit: "starting",
+    blurb: "High-performance editorial web platforms engineered to command attention.",
     features: [
-      "4K UHD visual direction & 3D motion",
+      "4K visual direction & 3D sculptural motion",
       "Next.js + Cloudflare Edge performance",
       "Cursor parallax, WebGL & 60 FPS UI",
-      "SEO, analytics & mobile-first polish",
+      "SEO, analytics & independent mobile polish",
     ],
   },
   {
     id: "ai-systems",
-    badge: "Core Lab",
+    shortLabel: "CUSTOM\nAI SYSTEMS",
     title: "Custom AI & Agents",
     subtitle: "LLMs, Voice & Domain Automation",
     bdt: "৳95,000",
     usd: "$820",
     unit: "starting",
+    blurb: "Intelligent agents, RAG systems, and Bengali/English voice automation built for your edge.",
     features: [
       "Custom RAG & multi-agent workflows",
       "Voice AI assistants & Bengali/English NLP",
@@ -120,12 +124,13 @@ const SERVICES = [
   },
   {
     id: "enterprise-os",
-    badge: "Enterprise",
+    shortLabel: "ENTERPRISE\nOS",
     title: "Production & Business OS",
     subtitle: "JerseyOS · ReVector AI · VEXORA",
     bdt: "৳1,85,000",
     usd: "$1,600",
     unit: "starting",
+    blurb: "Scalable, secure operating systems powering manufacturing and digital infrastructure.",
     features: [
       "End-to-end ERP & manufacturing AI",
       "Automated artwork & vector pipelines",
@@ -135,28 +140,20 @@ const SERVICES = [
   },
   {
     id: "research-retainer",
-    badge: "Dedicated Lab",
+    shortLabel: "ONGOING\nR&D SUPPORT",
     title: "Dedicated R&D Partner",
     subtitle: "Embedded Atherious Engineering Squad",
     bdt: "Custom",
     usd: "Custom",
     unit: "monthly",
+    blurb: "Dedicated Atherious AI architects and engineers growing alongside your roadmap.",
     features: [
       "Direct access to Atherious AI architects",
       "Rapid prototyping to global launch",
-      "IP ownership & full source handoff",
+      "Full IP ownership & source handoff",
       "Priority roadmap & security audits",
     ],
   },
-];
-
-const CAPABILITIES = [
-  { icon: Atom, title: "AI Systems", text: "Foundational & specialized AI products" },
-  { icon: BriefcaseBusiness, title: "Legal Tech", text: "Accessible legal intelligence (LexGlobal BD)" },
-  { icon: CircuitBoard, title: "Production OS", text: "JerseyOS, ReVector AI & VEXORA" },
-  { icon: Network, title: "Automation", text: "Autonomous workflows at enterprise scale" },
-  { icon: Search, title: "Deep Research", text: "Exploring next-generation human interfaces" },
-  { icon: Globe2, title: "Global Reach", text: "Engineered in Bangladesh for the world" },
 ];
 
 export default function HomePage() {
@@ -164,6 +161,7 @@ export default function HomePage() {
   const [introVisible, setIntroVisible] = useState(true);
   const [activeChapter, setActiveChapter] = useState(0);
   const [currency, setCurrency] = useState<CurrencyCode>("BDT");
+  const [selectedServiceIdx, setSelectedServiceIdx] = useState(0);
 
   // Modal state
   const [quoteOpen, setQuoteOpen] = useState(false);
@@ -184,7 +182,6 @@ export default function HomePage() {
   const [contactNote, setContactNote] = useState("");
   const [subscribeNote, setSubscribeNote] = useState("");
 
-  // Skip intro automatically if user prefers reduced motion or passes ?skipIntro=1
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (
@@ -195,15 +192,15 @@ export default function HomePage() {
     }
   }, []);
 
-  // Cursor-responsive 3D parallax variables
+  // Mouse-responsive parallax CSS variables
   useEffect(() => {
     const root = mainRef.current;
     if (!root) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const onMove = (e: PointerEvent) => {
-      const nx = (e.clientX / window.innerWidth - 0.5) * 2; // -1..1
-      const ny = (e.clientY / window.innerHeight - 0.5) * 2; // -1..1
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
       root.style.setProperty("--mx", nx.toFixed(4));
       root.style.setProperty("--my", ny.toFixed(4));
     };
@@ -211,52 +208,51 @@ export default function HomePage() {
     return () => window.removeEventListener("pointermove", onMove);
   }, []);
 
-  // GSAP ScrollTrigger chapter tracking & cinematic reveals
+  // GSAP ScrollTrigger chapter tracking & smooth editorial reveals
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const ctx = gsap.context(() => {
-      const sections = gsap.utils.toArray<HTMLElement>(".chapter-section");
+      const sections = gsap.utils.toArray<HTMLElement>(".lv-chapter");
 
       sections.forEach((sec, idx) => {
         ScrollTrigger.create({
           trigger: sec,
-          start: "top 52%",
-          end: "bottom 48%",
+          start: "top 55%",
+          end: "bottom 45%",
           onEnter: () => setActiveChapter(idx),
           onEnterBack: () => setActiveChapter(idx),
         });
 
-        if (!reduced) {
-          const reveals = sec.querySelectorAll(".gsap-reveal");
-          if (reveals.length > 0 && idx > 0) {
+        if (!reduced && idx > 0) {
+          const reveals = sec.querySelectorAll(".lv-reveal");
+          if (reveals.length > 0) {
             gsap.fromTo(
               reveals,
-              { y: 38, opacity: 0 },
+              { y: 32, opacity: 0 },
               {
                 y: 0,
                 opacity: 1,
-                duration: 0.85,
+                duration: 0.8,
                 stagger: 0.08,
                 ease: "power3.out",
                 scrollTrigger: {
                   trigger: sec,
-                  start: "top 76%",
+                  start: "top 78%",
                   once: true,
                 },
               }
             );
           }
 
-          const bg = sec.querySelector<HTMLElement>(".chapter-bg-img");
-          if (bg) {
+          const watermark = sec.querySelector<HTMLElement>(".lv-watermark");
+          if (watermark) {
             gsap.fromTo(
-              bg,
-              { scale: 1.09, yPercent: -4 },
+              watermark,
+              { yPercent: -8 },
               {
-                scale: 1.01,
-                yPercent: 4,
+                yPercent: 8,
                 ease: "none",
                 scrollTrigger: {
                   trigger: sec,
@@ -281,6 +277,14 @@ export default function HomePage() {
     }
   }, []);
 
+  const stepChapter = useCallback(
+    (delta: number) => {
+      const next = (activeChapter + delta + CHAPTER_IDS.length) % CHAPTER_IDS.length;
+      scrollToSection(CHAPTER_IDS[next]);
+    },
+    [activeChapter, scrollToSection]
+  );
+
   const openQuoteModal = useCallback((mode: QuoteMode = "project", serviceName?: string) => {
     setQuoteMode(mode);
     setQuoteService(serviceName);
@@ -290,7 +294,7 @@ export default function HomePage() {
   function handleSunshotSubmit(e: FormEvent) {
     e.preventDefault();
     if (!sunshotInput.trim()) return;
-    setSunshotReply(`SunShot AI: Synthesizing "${sunshotInput.trim()}" across multi-modal engines...`);
+    setSunshotReply(`SunShot AI: Synthesizing "${sunshotInput.trim()}" across multimodal engines...`);
     setSunshotInput("");
   }
 
@@ -318,9 +322,7 @@ export default function HomePage() {
     window.location.href = `mailto:contact@atheriouslabs.com?subject=${encodeURIComponent(
       fullSubject
     )}&body=${encodeURIComponent(body)}`;
-    setContactNote(
-      "Your email app has been opened with your formatted inquiry to contact@atheriouslabs.com."
-    );
+    setContactNote("Your email draft has been opened for contact@atheriouslabs.com.");
   }
 
   function handleSubscribe(e: FormEvent<HTMLFormElement>) {
@@ -328,293 +330,188 @@ export default function HomePage() {
     const data = new FormData(e.currentTarget);
     const email = String(data.get("email") || "");
     window.location.href = `mailto:contact@atheriouslabs.com?subject=${encodeURIComponent(
-      "Atherious Labs Universe Updates"
-    )}&body=${encodeURIComponent(`Please add ${email} to Atherious Labs product releases.`)}`;
-    setSubscribeNote("Email request prepared — send to join our release list.");
+      "Atherious Labs Release Updates"
+    )}&body=${encodeURIComponent(`Please add ${email} to Atherious Labs updates.`)}`;
+    setSubscribeNote("Release update request prepared.");
   }
 
-  const currentAccent = CHAPTER_ACCENTS[activeChapter] ?? "blue";
+  const currentTheme = CHAPTER_THEMES[activeChapter] ?? "sapphire";
+  const selectedService = SERVICES[selectedServiceIdx] ?? SERVICES[0];
 
   return (
-    <div ref={mainRef} className={`al-universe al-accent--${currentAccent}`}>
-      {/* 10-Second Cinematic Logo Assembly Intro */}
+    <div ref={mainRef} className={`lv-root lv-theme--${currentTheme}`}>
+      {/* 8–10s Cinematic Editorial Intro */}
       <IntroSplash visible={introVisible} onComplete={() => setIntroVisible(false)} />
 
-      {/* Persistent 60 FPS Three.js WebGL Starfield & Orbital Rings */}
-      <CosmicCanvas activeChapter={activeChapter} />
+      {/* Subtle Sculptural 3D Glass Prisms & Brushed Rings */}
+      <AmbientPrismCanvas activeChapter={activeChapter} />
 
-      {/* Fixed Theme-Reactive Navigation Bar */}
+      {/* Minimal Luxury Header */}
       <Navbar
         activeChapter={activeChapter}
-        accent={currentAccent}
         onNavigate={scrollToSection}
         onOpenQuote={(mode) => openQuoteModal(mode)}
       />
 
-      {/* Right-Edge Chapter Rail (Desktop) */}
-      <aside className="chapter-rail" aria-label="Chapter navigation">
-        {CHAPTER_IDS.map((id, idx) => (
-          <button
-            key={id}
-            type="button"
-            className={`chapter-rail-dot ${activeChapter === idx ? "is-active" : ""}`}
-            onClick={() => scrollToSection(id)}
-            aria-label={`Jump to section 0${idx + 1}`}
-            title={`0${idx + 1} / 06`}
-          />
-        ))}
-      </aside>
-
       <main>
         {/* ================================================================
-            CHAPTER 01 / 06 — HOMEPAGE (COSMIC BLUE)
+            01 / 06 — ATHERIOUS LABS (MIDNIGHT SAPPHIRE EDITORIAL)
         ================================================================ */}
-        <section id="home" className="chapter-section chapter-hero" aria-labelledby="hero-headline">
-          <div className="chapter-bg">
-            <img
-              src="/cinematic/bg-hero-blue.jpg"
-              alt=""
-              className="chapter-bg-img"
-              fetchPriority="high"
-            />
-            <div className="chapter-shade shade-blue" />
-            <div className="hero-solar-flare" aria-hidden="true" />
-            <div className="hero-orbital-arc" aria-hidden="true" />
+        <section id="home" className="lv-chapter lv-chapter-01" aria-labelledby="hero-headline">
+          <div className="lv-watermark" aria-hidden="true">
+            ATHERIOUS
           </div>
 
-          {/* Left-edge NEXT SECTION indicator matching mockup */}
-          <button
-            type="button"
-            className="hero-next-edge"
-            onClick={() => scrollToSection("sunshot")}
-            aria-label="Scroll to next section"
-          >
-            <span className="edge-dot" />
-            <span className="edge-line" />
-            <span>NEXT<br />SECTION</span>
-          </button>
-
-          <div className="chapter-container hero-stage">
-            {/* Monumental ATHERIOUS + Floating 3D Sapphire A Emblem + LABS */}
-            <div className="hero-wordmark-wrap">
-              <div className="hero-giant-text" aria-hidden="true">
-                <span className="hero-giant-left">ATHE</span>
-                <span className="hero-giant-gap" />
-                <span className="hero-giant-right">IOUS</span>
+          <div className="lv-stage-grid lv-hero-grid">
+            {/* Left Editorial Rail */}
+            <div className="lv-rail">
+              <div className="lv-index">
+                <strong>01</strong>
+                <span>/ 06</span>
               </div>
+              <p className="lv-kicker">BD TOP RANKING AI INNOVATION LAB</p>
+              <h1 id="hero-headline" className="lv-headline">
+                Engineering
+                <br />
+                the Future.
+              </h1>
+              <p className="lv-lead">
+                Bangladesh-born AI and product research lab building intelligent software, digital infrastructure, and scalable systems for real-world impact.
+              </p>
 
-              <div className="hero-emblem-3d parallax-strong">
-                <div className="hero-emblem-glow" />
+              <dl className="lv-specs">
+                <div>
+                  <dt>FOCUS</dt>
+                  <dd>AI Systems &amp; Digital Infrastructure</dd>
+                </div>
+                <div>
+                  <dt>PROJECTS</dt>
+                  <dd>LexGlobal BD · Vexora AI · SunShot AI · Cherry AI</dd>
+                </div>
+              </dl>
+
+              <div className="lv-cta-group">
+                <button
+                  type="button"
+                  className="lv-pill-cta"
+                  onClick={() => scrollToSection("sunshot")}
+                >
+                  <span>EXPLORE UNIVERSE</span>
+                  <ArrowRight size={14} />
+                </button>
+                <button
+                  type="button"
+                  className="lv-pill-cta lv-pill-subtle"
+                  onClick={() => setIntroVisible(true)}
+                >
+                  <Play size={12} fill="currentColor" />
+                  <span>REPLAY INTRO</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Center/Right Monumental 3D Atherious Emblem */}
+            <div className="lv-visual lv-hero-visual">
+              <div className="lv-hero-halo" aria-hidden="true" />
+              <div className="lv-emblem-float lv-parallax-strong">
                 <img
                   src="/cinematic/logo-a-3d.png"
-                  alt="Atherious Labs 3D Metallic Orbital Emblem"
-                  className="hero-emblem-img"
+                  alt="Atherious Labs 3D Sapphire Orbital Emblem"
+                  className="lv-emblem-img"
                   fetchPriority="high"
                 />
               </div>
-
-              <span className="hero-labs-sub" aria-hidden="true">LABS</span>
+              <div className="lv-floor-shadow" aria-hidden="true" />
             </div>
-
-            {/* Metallic Italic Headline */}
-            <div className="hero-copy">
-              <h1 id="hero-headline" className="hero-title">
-                <span className="metallic-silver">ENGINEERING</span>
-                <br />
-                <span className="metallic-silver">THE </span>
-                <span className="metallic-cyan">FUTURE.</span>
-              </h1>
-
-              <div className="hero-tagline-row">
-                <span className="hero-rule" />
-                <p>Engineering Intelligent Systems for the Future.</p>
-                <span className="hero-rule" />
-              </div>
-
-              <div className="hero-cta-row">
-                <button
-                  type="button"
-                  className="al-cta-primary al-cta-blue"
-                  onClick={() => scrollToSection("sunshot")}
-                >
-                  <span>Explore Our Universe</span>
-                  <ArrowUpRight size={17} />
-                </button>
-                <button
-                  type="button"
-                  className="al-cta-glass al-cta-glass-blue"
-                  onClick={() => openQuoteModal("project")}
-                >
-                  <span>Start a Project</span>
-                  <ArrowUpRight size={17} />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom HUD matching mockup */}
-          <div className="chapter-hud hud-blue">
-            <button
-              type="button"
-              className="hud-discover"
-              onClick={() => setIntroVisible(true)}
-            >
-              <span className="hud-play-circle">
-                <Play size={13} fill="currentColor" />
-              </span>
-              <span>DISCOVER MORE</span>
-              <span className="hud-short-line" />
-            </button>
-
-            <button
-              type="button"
-              className="hud-scroll-pill"
-              onClick={() => scrollToSection("sunshot")}
-              aria-label="Scroll to SunShot AI"
-            >
-              <span className="scroll-capsule">
-                <ArrowDown size={15} />
-              </span>
-              <span>SCROLL</span>
-            </button>
-
-            <div className="hud-pillars">BUILD · INNOVATE · TRANSFORM</div>
           </div>
         </section>
 
         {/* ================================================================
-            CHAPTER 02 / 06 — SUNSHOT AI (SOLAR ORANGE)
+            02 / 06 — SUNSHOT AI (WARM BURNISHED AMBER EDITORIAL)
         ================================================================ */}
-        <section id="sunshot" className="chapter-section chapter-sunshot" aria-labelledby="sunshot-headline">
-          <div className="chapter-bg">
-            <img
-              src="/cinematic/bg-sunshot-orange.jpg"
-              alt=""
-              className="chapter-bg-img"
-              loading="lazy"
-            />
-            <div className="chapter-shade shade-orange" />
+        <section id="sunshot" className="lv-chapter lv-chapter-02" aria-labelledby="sunshot-headline">
+          <div className="lv-watermark" aria-hidden="true">
+            SUNSHOT
           </div>
 
-          <div className="chapter-container product-grid-2col">
-            {/* Left Content */}
-            <div className="product-left gsap-reveal">
-              <div className="sunshot-brand-row">
-                <SunshotEmblem className="sunshot-emblem-spin" />
-                <span className="sunshot-wordmark">
-                  <strong>Sun</strong><em>shot</em>
-                </span>
+          {/* Flowing silk-gold architectural ribbon matching Mockup 02 */}
+          <svg className="lv-silk-ribbon lv-ribbon-amber" viewBox="0 0 1200 700" fill="none" aria-hidden="true">
+            <path
+              d="M680 650 C880 560, 1080 430, 1040 240 C1010 100, 1140 50, 1240 20"
+              stroke="url(#amber-ribbon-grad)"
+              strokeWidth="18"
+              strokeLinecap="round"
+              opacity="0.48"
+            />
+            <path
+              d="M640 520 C840 460, 950 280, 1180 180"
+              stroke="url(#amber-ribbon-grad)"
+              strokeWidth="6"
+              strokeLinecap="round"
+              opacity="0.35"
+            />
+            <defs>
+              <linearGradient id="amber-ribbon-grad" x1="650" y1="600" x2="1200" y2="50" gradientUnits="userSpaceOnUse">
+                <stop stopColor="#f59e0b" stopOpacity="0" />
+                <stop offset="0.45" stopColor="#fde68a" />
+                <stop offset="1" stopColor="#d97706" stopOpacity="0.2" />
+              </linearGradient>
+            </defs>
+          </svg>
+
+          <div className="lv-stage-grid lv-product-grid">
+            <div className="lv-rail lv-reveal">
+              <div className="lv-index">
+                <strong>02</strong>
+                <span>/ 06</span>
               </div>
-
-              <h2 id="sunshot-headline" className="sunshot-title">
-                <span className="metallic-chrome-warm">BEYOND</span>
+              <p className="lv-kicker">MULTIMODAL INTELLIGENCE</p>
+              <h2 id="sunshot-headline" className="lv-headline">
+                Beyond
                 <br />
-                <span className="metallic-solar">THE LIMITS.</span>
+                the Limits.
               </h2>
+              <p className="lv-lead">
+                One intelligence. Infinite possibilities. Unified image generation, cinema-grade video synthesis, smart coding, and deep reasoning.
+              </p>
 
-              <div className="solar-flare-divider" />
-              <p className="product-subtitle">One Intelligence. Infinite Possibilities.</p>
+              <dl className="lv-specs">
+                <div>
+                  <dt>ENGINE</dt>
+                  <dd>Image · Video · Smart Code · Chat</dd>
+                </div>
+                <div>
+                  <dt>PLATFORM</dt>
+                  <dd>Web &amp; Mobile Flagship Suite</dd>
+                </div>
+              </dl>
 
-              <div className="product-cta-wrap">
+              <div className="lv-cta-group">
                 <button
                   type="button"
-                  className="al-cta-primary al-cta-orange"
+                  className="lv-pill-cta"
                   onClick={() => openQuoteModal("project", "Custom AI System / Voice Agent")}
                 >
-                  <span>Experience SunShot</span>
-                  <ArrowUpRight size={17} />
+                  <span>EXPERIENCE SUNSHOT</span>
+                  <ArrowRight size={14} />
                 </button>
               </div>
             </div>
 
-            {/* Right Interactive 3D Phone + Floating Feature Cards */}
-            <div className="product-stage sunshot-stage gsap-reveal">
-              <div className="solar-orbit-ring ring-a" aria-hidden="true" />
-              <div className="solar-orbit-ring ring-b" aria-hidden="true" />
-
-              {/* Floating Card 1: AI Image Generation */}
-              <button
-                type="button"
-                className={`float-card sun-card-tl parallax-med ${sunshotActiveTile === "create" ? "is-selected" : ""}`}
-                onClick={() => {
-                  setSunshotActiveTile("create");
-                  setSunshotReply(SUNSHOT_MODES.create.reply);
-                }}
-              >
-                <div className="float-card-head">
-                  <ImageIcon size={15} />
-                  <span>AI Image Generation</span>
-                </div>
-                <div className="float-card-preview sun-preview-img" />
-              </button>
-
-              {/* Floating Card 2: AI Video Creation */}
-              <button
-                type="button"
-                className={`float-card sun-card-tr parallax-med ${sunshotActiveTile === "video" ? "is-selected" : ""}`}
-                onClick={() => {
-                  setSunshotActiveTile("video");
-                  setSunshotReply(SUNSHOT_MODES.video.reply);
-                }}
-              >
-                <div className="float-card-head">
-                  <Video size={15} />
-                  <span>AI Video Creation</span>
-                </div>
-                <div className="float-card-preview sun-preview-vid" />
-              </button>
-
-              {/* Floating Card 3: Smart Coding */}
-              <button
-                type="button"
-                className={`float-card sun-card-bl parallax-med ${sunshotActiveTile === "code" ? "is-selected" : ""}`}
-                onClick={() => {
-                  setSunshotActiveTile("code");
-                  setSunshotReply(SUNSHOT_MODES.code.reply);
-                }}
-              >
-                <div className="float-card-head">
-                  <Code2 size={15} />
-                  <span>Smart Coding</span>
-                </div>
-                <div className="float-card-code">
-                  <code>const ai = init(&quot;sunshot&quot;);</code>
-                  <code>await ai.architect(4k);</code>
-                </div>
-              </button>
-
-              {/* Floating Card 4: Intelligent Chat */}
-              <button
-                type="button"
-                className={`float-card sun-card-br parallax-med ${sunshotActiveTile === "more" ? "is-selected" : ""}`}
-                onClick={() => {
-                  setSunshotActiveTile("more");
-                  setSunshotReply(SUNSHOT_MODES.more.reply);
-                }}
-              >
-                <div className="float-card-head">
-                  <MessageSquare size={15} />
-                  <span>Intelligent Chat</span>
-                </div>
-                <div className="float-card-brain">
-                  <Cpu size={28} />
-                </div>
-              </button>
-
-              {/* 3D Tilted Interactive Smartphone */}
-              <div className="phone-3d phone-sunshot parallax-strong">
-                <div className="phone-bezel">
-                  <div className="phone-status-bar">
+            <div className="lv-visual lv-sunshot-visual lv-reveal">
+              {/* Interactive Photorealistic SunShot Smartphone */}
+              <div className="lv-phone lv-phone-sunshot lv-parallax-strong">
+                <div className="lv-phone-frame">
+                  <div className="lv-phone-status">
                     <span>10:24</span>
-                    <span className="phone-notch" />
+                    <span className="lv-phone-island" />
                     <span>5G</span>
                   </div>
+                  <div className="lv-phone-screen lv-sun-screen">
+                    <SunshotEmblem className="lv-phone-sun-logo" />
+                    <div className="lv-sun-wordmark">Sunshot</div>
 
-                  <div className="phone-screen-body">
-                    <SunshotEmblem className="phone-sun-icon" />
-                    <div className="phone-app-name">Sunshot</div>
-
-                    <form className="phone-prompt-bar" onSubmit={handleSunshotSubmit}>
+                    <form className="lv-sun-prompt" onSubmit={handleSunshotSubmit}>
                       <input
                         type="text"
                         value={sunshotInput}
@@ -623,11 +520,11 @@ export default function HomePage() {
                         aria-label="Ask SunShot AI"
                       />
                       <button type="submit" aria-label="Send prompt">
-                        <Send size={13} />
+                        <Send size={12} />
                       </button>
                     </form>
 
-                    <div className="phone-tile-grid">
+                    <div className="lv-sun-tiles">
                       {[
                         { key: "create", label: "Create", Icon: ImageIcon },
                         { key: "video", label: "Video", Icon: Play },
@@ -637,818 +534,648 @@ export default function HomePage() {
                         <button
                           key={key}
                           type="button"
-                          className={`phone-tile ${sunshotActiveTile === key ? "is-active" : ""}`}
+                          className={`lv-sun-tile ${sunshotActiveTile === key ? "is-active" : ""}`}
                           onClick={() => {
                             setSunshotActiveTile(key);
                             setSunshotReply(SUNSHOT_MODES[key].reply);
                           }}
                         >
-                          <Icon size={18} />
+                          <Icon size={17} />
                           <span>{label}</span>
                         </button>
                       ))}
                     </div>
 
-                    <div className="phone-live-reply">{sunshotReply}</div>
+                    <div className="lv-sun-reply">{sunshotReply}</div>
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* Action Pills Row */}
-          <div className="product-pills-row gsap-reveal">
-            <a
-              href="https://www.facebook.com/"
-              target="_blank"
-              rel="noreferrer"
-              className="al-pill-btn al-pill-orange"
-            >
-              <FacebookBrandIcon size={20} />
-              <span>Facebook</span>
-            </a>
-            <button
-              type="button"
-              className="al-pill-btn al-pill-orange"
-              onClick={() => openQuoteModal("project", "Custom AI System / Voice Agent")}
-            >
-              <GlobeBrandIcon size={19} />
-              <span>Visit Website »</span>
-            </button>
-            <a
-              href="mailto:contact@atheriouslabs.com?subject=SunShot%20AI%20Inquiry"
-              className="al-pill-btn al-pill-orange"
-            >
-              <EmailBrandIcon size={19} />
-              <span>Email Us</span>
-            </a>
-          </div>
-
-          {/* Bottom HUD */}
-          <div className="chapter-hud hud-orange">
-            <button
-              type="button"
-              className="hud-counter-btn"
-              onClick={() => scrollToSection("lexglobal")}
-            >
-              <span className="hud-down-circle">
-                <ArrowDown size={14} />
-              </span>
-              <span className="hud-mono">02 / 06</span>
-            </button>
-            <div className="hud-center-pillars">CHAT · CREATE · CODE · AUTOMATE</div>
-            <div className="hud-arrows">
-              <button type="button" onClick={() => scrollToSection("home")} aria-label="Previous section">
-                <ArrowLeft size={15} />
-              </button>
-              <button type="button" onClick={() => scrollToSection("lexglobal")} aria-label="Next section">
-                <ArrowRight size={15} />
-              </button>
+              {/* Floating Golden SunShot Spiral Emblem on right matching Mockup 02 */}
+              <div className="lv-sunshot-orb lv-parallax-med" aria-hidden="true">
+                <SunshotEmblem className="lv-sunshot-orb-svg" />
+              </div>
             </div>
           </div>
         </section>
 
         {/* ================================================================
-            CHAPTER 03 / 06 — LEXGLOBAL BD (ROYAL GOLD)
+            03 / 06 — LEXGLOBAL BD (OBSIDIAN & ANTIQUE GOLD EDITORIAL)
         ================================================================ */}
-        <section id="lexglobal" className="chapter-section chapter-lexglobal" aria-labelledby="lexglobal-headline">
-          <div className="chapter-bg">
-            <img
-              src="/cinematic/bg-lexglobal-gold.jpg"
-              alt=""
-              className="chapter-bg-img"
-              loading="lazy"
-            />
-            <div className="chapter-shade shade-gold" />
+        <section id="lexglobal" className="lv-chapter lv-chapter-03" aria-labelledby="lexglobal-headline">
+          <div className="lv-watermark" aria-hidden="true">
+            LEXGLOBAL
           </div>
 
-          <div className="chapter-container product-grid-2col lex-grid">
-            {/* Left Regal Column */}
-            <div className="product-left gsap-reveal">
-              <div className="lex-badge-row">
-                <LexGlobalSeal className="lex-seal-svg" />
-                <span className="lex-badge-divider" aria-hidden="true" />
-                <div className="lex-attribution">
-                  <small>A Product of</small>
-                  <strong>
-                    Atherious <span>Labs</span>
-                  </strong>
-                </div>
+          <div className="lv-stage-grid lv-product-grid">
+            <div className="lv-rail lv-reveal">
+              <div className="lv-index">
+                <strong>03</strong>
+                <span>/ 06</span>
               </div>
-
-              <h2 id="lexglobal-headline" className="lex-title">
-                <span className="metallic-silver-serif">LEX</span>
-                <span className="metallic-royal-gold">GLOBAL </span>
-                <span className="metallic-silver-serif">BD</span>
+              <p className="lv-kicker">LEGAL INTELLIGENCE · A PRODUCT OF ATHERIOUS LABS</p>
+              <h2 id="lexglobal-headline" className="lv-headline">
+                Justice Meets
+                <br />
+                Intelligence.
               </h2>
+              <p className="lv-lead">
+                Bangladesh&apos;s AI-powered legal ecosystem empowering everyday citizens, practicing lawyers, and law students with instant statutory intelligence.
+              </p>
 
-              <div className="lex-tagline">
-                — JUSTICE <span>MEETS</span> INTELLIGENCE. —
-              </div>
-              <p className="product-subtitle">Bangladesh&apos;s AI-Powered Legal Ecosystem.</p>
+              <dl className="lv-specs">
+                <div>
+                  <dt>DOMAIN</dt>
+                  <dd>lexglobalbd.live</dd>
+                </div>
+                <div>
+                  <dt>AUDIENCE</dt>
+                  <dd>People · Lawyers · Students</dd>
+                </div>
+              </dl>
 
-              <div className="product-cta-wrap">
+              <div className="lv-cta-group">
                 <a
                   href="https://lexglobalbd.live/"
                   target="_blank"
                   rel="noreferrer"
-                  className="al-cta-primary al-cta-gold"
+                  className="lv-pill-cta"
                 >
-                  <span>Explore LexGlobal BD</span>
-                  <ArrowUpRight size={17} />
+                  <span>EXPLORE LEXGLOBAL</span>
+                  <ArrowUpRight size={14} />
                 </a>
               </div>
-
-              <div className="lex-pills-inline">
-                <a
-                  href="https://www.facebook.com/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="al-pill-btn al-pill-gold"
-                >
-                  <FacebookBrandIcon size={19} />
-                  <span>Facebook</span>
-                </a>
-                <a
-                  href="https://lexglobalbd.live/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="al-pill-btn al-pill-gold"
-                >
-                  <GlobeBrandIcon size={18} />
-                  <span>Visit Website</span>
-                </a>
-                <a
-                  href="mailto:contact@atheriouslabs.com?subject=LexGlobal%20BD%20Inquiry"
-                  className="al-pill-btn al-pill-gold"
-                >
-                  <EmailBrandIcon size={18} />
-                  <span>Email Us</span>
-                </a>
-              </div>
-
-              <div className="lex-pillars">PEOPLE · LAWYERS · STUDENTS</div>
             </div>
 
-            {/* Right 3D Lady Justice + Golden Bangladesh Constellation */}
-            <div className="product-stage lex-stage gsap-reveal">
-              <div className="gold-orbit-arc" aria-hidden="true" />
-              <BangladeshConstellation className="bd-constellation parallax-med" />
+            <div className="lv-visual lv-lex-visual lv-reveal">
+              <BangladeshConstellation className="lv-bd-map lv-parallax-med" />
 
-              <div className="justice-3d-wrap parallax-strong">
+              <div className="lv-justice-wrap lv-parallax-strong">
                 <img
                   src="/cinematic/statue-justice-3d.png"
-                  alt="3D Bronze Lady Justice Statue holding scales"
-                  className="justice-statue-img"
+                  alt="Bronze Lady Justice Statue holding scales"
+                  className="lv-justice-img"
                   loading="lazy"
                 />
               </div>
 
-              <div className="law-books-stack" aria-hidden="true">
-                <div className="law-book">JUSTICE</div>
-                <div className="law-book">LAW</div>
-                <div className="law-book">BANGLADESH</div>
+              <div className="lv-lex-seal-float lv-parallax-med">
+                <LexGlobalSeal className="lv-lex-seal-svg" />
               </div>
-            </div>
-          </div>
 
-          {/* Bottom HUD */}
-          <div className="chapter-hud hud-gold">
-            <div className="hud-progress-group">
-              <span className="hud-mono">03 / 06</span>
-              <span className="hud-gold-bar">
-                <span style={{ width: "50%" }} />
-              </span>
-            </div>
-            <div className="hud-arrows">
-              <button type="button" onClick={() => scrollToSection("sunshot")} aria-label="Previous section">
-                <ArrowLeft size={15} />
-              </button>
-              <button type="button" onClick={() => scrollToSection("cherry")} aria-label="Next section">
-                <ArrowRight size={15} />
-              </button>
+              <div className="lv-law-books" aria-hidden="true">
+                <span>JUSTICE</span>
+                <span>LAW</span>
+                <span>BANGLADESH</span>
+              </div>
             </div>
           </div>
         </section>
 
         {/* ================================================================
-            CHAPTER 04 / 06 — CHERRY AI (CRIMSON RED)
+            04 / 06 — CHERRY AI (VELVETY CRIMSON SILK EDITORIAL)
         ================================================================ */}
-        <section id="cherry" className="chapter-section chapter-cherry" aria-labelledby="cherry-headline">
-          <div className="chapter-bg">
-            <img
-              src="/cinematic/bg-cherry-crimson.jpg"
-              alt=""
-              className="chapter-bg-img"
-              loading="lazy"
-            />
-            <div className="chapter-shade shade-crimson" />
-            <CherryWaveform active={cherryListening} />
+        <section id="cherry" className="lv-chapter lv-chapter-04" aria-labelledby="cherry-headline">
+          <div className="lv-watermark" aria-hidden="true">
+            CHERRY
           </div>
 
-          <div className="chapter-container product-grid-2col">
-            {/* Left Crimson Column */}
-            <div className="product-left cherry-left gsap-reveal">
-              <div className={`cherry-orb ${cherryListening ? "is-pulsing" : ""}`} aria-hidden="true">
-                <svg viewBox="0 0 120 120" className="cherry-orb-wave">
-                  <path
-                    d="M12 60 Q32 30, 50 60 T88 60 T112 60"
-                    fill="none"
-                    stroke="#ff6b81"
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M12 60 Q36 86, 60 54 T110 60"
-                    fill="none"
-                    stroke="#ff1e42"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    opacity="0.75"
-                  />
-                </svg>
-              </div>
+          {/* Flowing Crimson Silk Fabric Wave Layer matching Mockup 04 */}
+          <div className="lv-crimson-silk" aria-hidden="true" />
 
-              <div className="cherry-wordmark-row">
-                <div className="cherry-eq-icon" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                  <span />
-                  <span />
-                </div>
-                <h2 id="cherry-headline" className="cherry-title">
-                  Cherr<span>y</span>
-                </h2>
+          <div className="lv-stage-grid lv-product-grid">
+            <div className="lv-rail lv-reveal">
+              <div className="lv-index">
+                <strong>04</strong>
+                <span>/ 06</span>
               </div>
-
-              <div className="cherry-tagline">
-                <span className="cherry-rule" />
-                <span>YOUR VOICE. YOUR CONTROL.</span>
-                <span className="cherry-rule" />
-              </div>
-
-              <p className="product-subtitle">Your Intelligent AI Voice Assistant.</p>
-              <p className="cherry-wake-phrase">
-                &ldquo;Hey <span>Cherry.</span>&rdquo;
+              <p className="lv-kicker">VOICE INTELLIGENCE</p>
+              <h2 id="cherry-headline" className="lv-headline">
+                Your Voice.
+                <br />
+                Your Control.
+              </h2>
+              <p className="lv-lead">
+                &ldquo;Hey Cherry.&rdquo; — Your intelligent AI voice assistant orchestrating calls, media, applications, and smart environments with natural speech.
               </p>
 
-              <div className="product-cta-wrap">
+              <dl className="lv-specs">
+                <div>
+                  <dt>WAKE PHRASE</dt>
+                  <dd>Hey Cherry</dd>
+                </div>
+                <div>
+                  <dt>CAPABILITY</dt>
+                  <dd>Speak · Connect · Control · Automate</dd>
+                </div>
+              </dl>
+
+              <div className="lv-cta-group">
                 <button
                   type="button"
-                  className="al-cta-primary al-cta-crimson"
+                  className="lv-pill-cta"
                   onClick={() => openQuoteModal("project", "Custom AI System / Voice Agent")}
                 >
-                  <span>Experience Cherry</span>
-                  <ArrowUpRight size={17} />
+                  <span>EXPERIENCE CHERRY</span>
+                  <ArrowRight size={14} />
                 </button>
               </div>
             </div>
 
-            {/* Right Interactive 3D Cherry Voice Smartphone + Floating Crimson App Tiles */}
-            <div className="product-stage cherry-stage gsap-reveal">
-              <div className="crimson-orbit-ring ring-c1" aria-hidden="true" />
-              <div className="crimson-orbit-ring ring-c2" aria-hidden="true" />
-              <div className="crimson-pedestal" aria-hidden="true" />
-
-              {/* 5 Floating Glass App Tiles matching mockup */}
-              <div className="cherry-app-tile tile-phone parallax-med" title="Voice Calls">
-                <Phone size={20} />
-              </div>
-              <div className="cherry-app-tile tile-music parallax-med" title="Media Control">
-                <Music size={20} />
-              </div>
-              <div className="cherry-app-tile tile-apps parallax-med" title="App Launcher">
-                <Grid size={20} />
-              </div>
-              <div className="cherry-app-tile tile-home parallax-med" title="Smart Home">
-                <HomeIcon size={20} />
-              </div>
-              <div className="cherry-app-tile tile-settings parallax-med" title="Automation Settings">
-                <Settings size={20} />
-              </div>
-
-              <div className="phone-3d phone-cherry parallax-strong">
-                <div className="phone-bezel">
-                  <div className="phone-status-bar">
+            <div className="lv-visual lv-cherry-visual lv-reveal">
+              {/* Interactive Photorealistic Cherry Smartphone */}
+              <div className="lv-phone lv-phone-cherry lv-parallax-strong">
+                <div className="lv-phone-frame">
+                  <div className="lv-phone-status">
                     <span>9:41</span>
-                    <span className="phone-notch" />
+                    <span className="lv-phone-island" />
                     <span>5G</span>
                   </div>
-
-                  <div className="phone-screen-body cherry-phone-body">
-                    <div className="cherry-mini-orb" />
-                    <div className="cherry-phone-logo">
+                  <div className="lv-phone-screen lv-cherry-screen">
+                    <div className="lv-cherry-mini-orb" aria-hidden="true" />
+                    <div className="lv-cherry-logo">
                       Cherr<span>y</span>
                     </div>
 
                     <button
                       type="button"
-                      className={`cherry-mic-btn ${cherryListening ? "is-listening" : ""}`}
+                      className={`lv-cherry-mic ${cherryListening ? "is-listening" : ""}`}
                       onClick={handleCherryMicClick}
                       aria-label={cherryListening ? "Pause Cherry listening" : "Activate Cherry listening"}
                     >
-                      <Mic size={26} />
+                      <Mic size={24} />
                     </button>
 
-                    <div className="cherry-status-text">
+                    <div className="lv-cherry-status">
                       {cherryListening ? "Listening..." : "Tap mic to speak"}
                     </div>
-                    <div className="cherry-prompt-preview">
-                      {CHERRY_PROMPTS[cherryPromptIdx]}
-                    </div>
+                    <div className="lv-cherry-prompt">{CHERRY_PROMPTS[cherryPromptIdx]}</div>
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* Action Pills Row */}
-          <div className="product-pills-row gsap-reveal">
-            <a
-              href="https://www.facebook.com/"
-              target="_blank"
-              rel="noreferrer"
-              className="al-pill-btn al-pill-crimson"
-            >
-              <FacebookBrandIcon size={20} />
-              <span>Facebook</span>
-            </a>
-            <button
-              type="button"
-              className="al-pill-btn al-pill-crimson"
-              onClick={() => openQuoteModal("project", "Custom AI System / Voice Agent")}
-            >
-              <GlobeBrandIcon size={19} />
-              <span>Visit Website</span>
-            </button>
-            <a
-              href="mailto:contact@atheriouslabs.com?subject=Cherry%20AI%20Inquiry"
-              className="al-pill-btn al-pill-crimson"
-            >
-              <EmailBrandIcon size={19} />
-              <span>Email Us</span>
-            </a>
-          </div>
+              {/* Right Floating Crimson Voice Orb + 5 Ruby App Tiles matching Mockup 04 */}
+              <div className="lv-cherry-orbit lv-parallax-med" aria-hidden="true">
+                <div className={`lv-cherry-hero-orb ${cherryListening ? "is-pulsing" : ""}`}>
+                  <svg viewBox="0 0 120 120" className="lv-cherry-wave-svg">
+                    <path
+                      d="M12 60 Q32 28, 52 60 T90 60 T112 60"
+                      fill="none"
+                      stroke="#fda4af"
+                      strokeWidth="3.2"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M10 62 Q38 88, 62 52 T112 60"
+                      fill="none"
+                      stroke="#f43f5e"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      opacity="0.8"
+                    />
+                  </svg>
+                </div>
 
-          {/* Bottom HUD */}
-          <div className="chapter-hud hud-crimson">
-            <button
-              type="button"
-              className="hud-counter-btn"
-              onClick={() => scrollToSection("solutions")}
-            >
-              <span className="hud-down-circle">
-                <ArrowDown size={14} />
-              </span>
-              <span className="hud-mono">04 / 06</span>
-            </button>
-            <div className="hud-center-pillars">SPEAK · CONNECT · CONTROL · AUTOMATE</div>
-            <div className="hud-arrows">
-              <button type="button" onClick={() => scrollToSection("lexglobal")} aria-label="Previous section">
-                <ArrowLeft size={15} />
-              </button>
-              <button type="button" onClick={() => scrollToSection("solutions")} aria-label="Next section">
-                <ArrowRight size={15} />
-              </button>
+                <span className="lv-ruby-tile tile-1"><Phone size={17} /></span>
+                <span className="lv-ruby-tile tile-2"><Grid size={17} /></span>
+                <span className="lv-ruby-tile tile-3"><Music size={17} /></span>
+                <span className="lv-ruby-tile tile-4"><HomeIcon size={17} /></span>
+                <span className="lv-ruby-tile tile-5"><Settings size={17} /></span>
+              </div>
             </div>
           </div>
         </section>
 
         {/* ================================================================
-            CHAPTER 05 / 06 — SERVICES & PRICING (COSMIC VIOLET)
+            05 / 06 — SERVICES & PRICING (SMOKED AMETHYST + INTERACTIVE WHEEL)
         ================================================================ */}
-        <section id="solutions" className="chapter-section chapter-solutions" aria-labelledby="solutions-headline">
-          <div className="chapter-bg">
-            <img
-              src="/cinematic/bg-services-violet.jpg"
-              alt=""
-              className="chapter-bg-img"
-              loading="lazy"
-            />
-            <div className="chapter-shade shade-violet" />
+        <section id="solutions" className="lv-chapter lv-chapter-05" aria-labelledby="solutions-headline">
+          <div className="lv-watermark" aria-hidden="true">
+            SOLUTIONS
           </div>
 
-          <div className="chapter-container solutions-wrap">
-            <div className="solutions-header gsap-reveal">
-              <div>
-                <span className="chapter-kicker kicker-violet">
-                  <Sparkles size={13} /> SOLUTIONS · ECOSYSTEM · TRANSPARENT PRICING
-                </span>
-                <h2 id="solutions-headline" className="solutions-title">
-                  <span className="metallic-silver">ENGINEERED </span>
-                  <span className="metallic-violet">FOR SCALE.</span>
-                </h2>
-                <p className="solutions-sub">
-                  From 4K cinematic web platforms to custom AI agents and production operating systems — transparent pricing with zero agency bloat.
-                </p>
+          <div className="lv-stage-grid lv-solutions-grid">
+            <div className="lv-rail lv-reveal">
+              <div className="lv-index">
+                <strong>05</strong>
+                <span>/ 06</span>
               </div>
+              <p className="lv-kicker">SERVICES &amp; TRANSPARENT PRICING</p>
+              <h2 id="solutions-headline" className="lv-headline">
+                Engineered
+                <br />
+                for Impact.
+              </h2>
 
-              {/* Functional BDT / USD Currency Toggle */}
-              <div className="currency-toggle-box" role="group" aria-label="Currency selector">
-                <span className="currency-label">DISPLAY CURRENCY</span>
-                <div className="currency-pill">
-                  <button
-                    type="button"
-                    className={currency === "BDT" ? "is-active" : ""}
-                    onClick={() => setCurrency("BDT")}
-                    aria-pressed={currency === "BDT"}
-                  >
-                    ৳ BDT
-                  </button>
-                  <button
-                    type="button"
-                    className={currency === "USD" ? "is-active" : ""}
-                    onClick={() => setCurrency("USD")}
-                    aria-pressed={currency === "USD"}
-                  >
-                    $ USD
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* 4 Pricing Tiers */}
-            <div className="pricing-grid gsap-reveal">
-              {SERVICES.map((svc) => (
-                <article key={svc.id} className="pricing-card">
-                  <div className="pricing-card-top">
-                    <span className="pricing-badge">{svc.badge}</span>
-                    <h3>{svc.title}</h3>
-                    <p className="pricing-card-sub">{svc.subtitle}</p>
-                  </div>
-
-                  <div className="pricing-amount-row">
-                    <span className="pricing-amount">
-                      {currency === "BDT" ? svc.bdt : svc.usd}
-                    </span>
-                    <span className="pricing-unit">/ {svc.unit}</span>
-                  </div>
-
-                  <ul className="pricing-features">
-                    {svc.features.map((feat) => (
-                      <li key={feat}>
-                        <Check size={14} />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <button
-                    type="button"
-                    className="al-cta-glass al-cta-glass-violet pricing-btn"
-                    onClick={() => openQuoteModal("project", svc.title)}
-                  >
-                    <span>Request Quotation</span>
-                    <ArrowUpRight size={15} />
-                  </button>
-                </article>
-              ))}
-            </div>
-
-            {/* Market Best Price Challenge + Ecosystem Strip */}
-            <div className="solutions-bottom-grid gsap-reveal">
-              <div className="challenge-banner">
-                <div className="challenge-icon">
-                  <Trophy size={24} />
-                </div>
-                <div className="challenge-copy">
-                  <span className="challenge-tag">MARKET BEST PRICE CHALLENGE</span>
-                  <h3>Have a verified quote? We&apos;ll beat it.</h3>
-                  <p>
-                    Bring any comparable agency or studio proposal. Atherious Labs guarantees sharper pricing with superior 4K 3D &amp; AI engineering.
-                  </p>
-                </div>
+              {/* Functional BDT / USD Currency Toggle matching Mockup 05 */}
+              <div className="lv-currency-pill" role="group" aria-label="Currency selector">
                 <button
                   type="button"
-                  className="al-cta-primary al-cta-violet"
-                  onClick={() => openQuoteModal("challenge", "Market Best Price Challenge")}
+                  className={currency === "BDT" ? "is-active" : ""}
+                  onClick={() => setCurrency("BDT")}
+                  aria-pressed={currency === "BDT"}
                 >
-                  <span>Beat My Quote</span>
-                  <ArrowUpRight size={16} />
+                  BDT
+                </button>
+                <button
+                  type="button"
+                  className={currency === "USD" ? "is-active" : ""}
+                  onClick={() => setCurrency("USD")}
+                  aria-pressed={currency === "USD"}
+                >
+                  USD
                 </button>
               </div>
 
-              <div className="ecosystem-strip">
-                <div className="eco-item">
-                  <span className="eco-tag">IN DEVELOPMENT</span>
-                  <strong>JerseyOS + ReVector AI</strong>
-                  <p>Intelligent production OS &amp; predictive manufacturing engine.</p>
+              {/* Verified Service Prices — clickable & synced with the 3D Wheel */}
+              <div className="lv-price-rows" role="list">
+                {SERVICES.map((svc, idx) => (
+                  <button
+                    key={svc.id}
+                    type="button"
+                    className={`lv-price-row ${selectedServiceIdx === idx ? "is-selected" : ""}`}
+                    onClick={() => setSelectedServiceIdx(idx)}
+                  >
+                    <span className="lv-price-name">{svc.title}</span>
+                    <span className="lv-price-line" aria-hidden="true" />
+                    <span className="lv-price-val">
+                      {currency === "BDT" ? svc.bdt : svc.usd}
+                      <small>/{svc.unit}</small>
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Selected Service Detail Box */}
+              <div className="lv-selected-service">
+                <div className="lv-selected-head">
+                  <strong>{selectedService.title}</strong>
+                  <span>{selectedService.subtitle}</span>
                 </div>
+                <ul className="lv-selected-feats">
+                  {selectedService.features.map((feat) => (
+                    <li key={feat}>
+                      <Check size={13} />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Market Best Price Challenge Badge matching Mockup 05 */}
+              <button
+                type="button"
+                className="lv-challenge-badge"
+                onClick={() => openQuoteModal("challenge", selectedService.title)}
+              >
+                <span className="lv-challenge-check">
+                  <Check size={15} />
+                </span>
+                <span className="lv-challenge-text">
+                  <strong>MARKET BEST PRICE CHALLENGE</strong>
+                  <em>WE BEAT COMPARABLE QUOTES</em>
+                </span>
+              </button>
+
+              <div className="lv-cta-group">
+                <button
+                  type="button"
+                  className="lv-pill-cta"
+                  onClick={() => openQuoteModal("project", selectedService.title)}
+                >
+                  <span>REQUEST QUOTATION</span>
+                  <ArrowRight size={14} />
+                </button>
                 <a
                   href="https://vexora.atheriouslabs.com/"
                   target="_blank"
                   rel="noreferrer"
-                  className="eco-item eco-link"
+                  className="lv-pill-cta lv-pill-subtle"
                 >
-                  <span className="eco-tag eco-live">LIVE PRODUCT</span>
-                  <strong>
-                    VEXORA <ArrowUpRight size={14} />
-                  </strong>
-                  <p>Official Artwork &amp; Vector Production platform by Atherious Labs.</p>
+                  <span>VEXORA LIVE</span>
+                  <ArrowUpRight size={14} />
+                </a>
+              </div>
+            </div>
+
+            {/* Right Interactive 3D Circular Service Wheel */}
+            <div className="lv-visual lv-wheel-stage lv-reveal">
+              <ServiceWheel
+                services={SERVICES}
+                selectedIndex={selectedServiceIdx}
+                currency={currency}
+                onSelect={setSelectedServiceIdx}
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================
+            06 / 06 — ABOUT & CONTACT (PLATINUM & MUTED SAGE EDITORIAL)
+        ================================================================ */}
+        <section id="about" className="lv-chapter lv-chapter-06" aria-labelledby="about-headline">
+          <div className="lv-watermark" aria-hidden="true">
+            ATHERIOUS
+          </div>
+
+          <div className="lv-stage-grid lv-about-grid">
+            {/* Left Editorial Bio + Direct Contact Console */}
+            <div className="lv-rail lv-about-rail lv-reveal">
+              <div className="lv-index">
+                <strong>06</strong>
+                <span>/ 06</span>
+              </div>
+              <p className="lv-kicker">LEADERSHIP &amp; CONTACT</p>
+              <h2 id="about-headline" className="lv-headline">
+                Built for
+                <br />
+                the World.
+              </h2>
+              <p className="lv-lead">
+                <strong>Nahid Alom</strong>, Founder &amp; Director — Atherious Labs. Bangladesh-born AI and product research lab uniting deep engineering with global craft.
+              </p>
+
+              <div className="lv-signature-row">
+                <span className="lv-artist-sig">The Artist</span>
+                <span className="lv-sig-meta">Nahid Alom · Founder &amp; CEO</span>
+              </div>
+
+              <dl className="lv-specs">
+                <div>
+                  <dt>EMAIL</dt>
+                  <dd>
+                    <a href="mailto:contact@atheriouslabs.com">contact@atheriouslabs.com</a>
+                  </dd>
+                </div>
+                <div>
+                  <dt>WEB</dt>
+                  <dd>
+                    <a href="https://atheriouslabs.com" target="_blank" rel="noreferrer">
+                      www.atheriouslabs.com
+                    </a>
+                  </dd>
+                </div>
+              </dl>
+
+              {/* Inline Editorial Contact & Investment Form */}
+              <div id="contact" className="lv-contact-panel">
+                <div className="lv-contact-tabs" role="tablist">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={contactTab === "project"}
+                    className={contactTab === "project" ? "is-active" : ""}
+                    onClick={() => setContactTab("project")}
+                  >
+                    Project Inquiry
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={contactTab === "investment"}
+                    className={contactTab === "investment" ? "is-active" : ""}
+                    onClick={() => setContactTab("investment")}
+                  >
+                    Investment &amp; Partners
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={contactTab === "challenge"}
+                    className={contactTab === "challenge" ? "is-active" : ""}
+                    onClick={() => setContactTab("challenge")}
+                  >
+                    Price Challenge
+                  </button>
+                </div>
+
+                <form className="lv-contact-form" onSubmit={handleContactSubmit}>
+                  <div className="lv-form-pair">
+                    <input
+                      aria-label="Your Name"
+                      name="name"
+                      placeholder="Your Name *"
+                      required
+                      maxLength={100}
+                    />
+                    <input
+                      aria-label="Your Email"
+                      name="email"
+                      type="email"
+                      placeholder="Your Email *"
+                      required
+                    />
+                  </div>
+                  <input
+                    aria-label="Subject"
+                    name="subject"
+                    placeholder={
+                      contactTab === "investment"
+                        ? "Fund / Organization & Partnership Focus *"
+                        : contactTab === "challenge"
+                          ? `Competing Quote (${currency}) & Scope *`
+                          : "Project Subject *"
+                    }
+                    required
+                    maxLength={200}
+                  />
+                  <textarea
+                    aria-label="Message"
+                    name="message"
+                    rows={3}
+                    required
+                    placeholder="Share your goals, timeline, or partnership inquiry..."
+                  />
+                  <div className="lv-contact-submit">
+                    <span className="lv-trust-line">
+                      <ShieldCheck size={13} /> Direct to Nahid Alom &amp; Core Lab
+                    </span>
+                    <button type="submit" className="lv-pill-cta">
+                      <span>START A PROJECT</span>
+                      <ArrowRight size={14} />
+                    </button>
+                  </div>
+                  {contactNote && (
+                    <p className="lv-form-note" aria-live="polite">
+                      {contactNote}
+                    </p>
+                  )}
+                </form>
+              </div>
+            </div>
+
+            {/* Right: EXACT ORIGINAL FOUNDER PHOTOGRAPH (/assets/founder.webp) */}
+            <div className="lv-visual lv-founder-visual lv-reveal">
+              <div className="lv-founder-frame lv-parallax-med">
+                <img
+                  src="/assets/founder.webp"
+                  alt="Nahid Alom — Founder and CEO of Atherious Labs"
+                  className="lv-founder-img"
+                  loading="lazy"
+                />
+                <div className="lv-founder-vignette" aria-hidden="true" />
+                <div className="lv-founder-badge">
+                  <span>FOUNDER &amp; CEO</span>
+                  <strong>Nahid Alom</strong>
+                </div>
+              </div>
+
+              <div className="lv-founder-links">
+                <a
+                  href="https://linkedin.com/in/nafiul-al-nahid"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Nahid Alom on LinkedIn"
+                >
+                  <Linkedin size={15} />
+                  <span>LinkedIn</span>
+                </a>
+                <a
+                  href="https://github.com/nafiulnahid17"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Atherious Labs GitHub"
+                >
+                  <Github size={15} />
+                  <span>GitHub</span>
+                </a>
+                <a href="mailto:contact@atheriouslabs.com" aria-label="Email Atherious Labs">
+                  <Mail size={15} />
+                  <span>Email</span>
                 </a>
               </div>
             </div>
           </div>
 
-          {/* Bottom HUD */}
-          <div className="chapter-hud hud-violet">
-            <button
-              type="button"
-              className="hud-counter-btn"
-              onClick={() => scrollToSection("about")}
-            >
-              <span className="hud-down-circle">
-                <ArrowDown size={14} />
+          {/* Minimal Editorial Footer inside Chapter 06 */}
+          <footer className="lv-footer">
+            <div className="lv-footer-row">
+              <div className="lv-footer-copy">
+                <strong>ATHERIOUS LABS</strong> — Ideas. Intelligence. Infrastructure.
+              </div>
+              <div className="lv-footer-links">
+                <a href="https://lexglobalbd.live/" target="_blank" rel="noreferrer">
+                  LexGlobal BD
+                </a>
+                <a href="https://vexora.atheriouslabs.com/" target="_blank" rel="noreferrer">
+                  VEXORA
+                </a>
+                <a href="#sunshot" onClick={(e) => { e.preventDefault(); scrollToSection("sunshot"); }}>
+                  SunShot AI
+                </a>
+                <a href="#cherry" onClick={(e) => { e.preventDefault(); scrollToSection("cherry"); }}>
+                  Cherry AI
+                </a>
+              </div>
+              <form className="lv-footer-sub" onSubmit={handleSubscribe}>
+                <input
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="Release updates email"
+                  aria-label="Email for release updates"
+                />
+                <button type="submit" aria-label="Subscribe">
+                  <ArrowRight size={14} />
+                </button>
+              </form>
+            </div>
+            {subscribeNote && <p className="lv-sub-note">{subscribeNote}</p>}
+            <div className="lv-footer-legal">
+              <span>© {new Date().getFullYear()} Atherious Labs · Bangladesh to the World</span>
+              <span>
+                <Sparkles size={11} /> All Rights Reserved
               </span>
-              <span className="hud-mono">05 / 06</span>
-            </button>
-            <div className="hud-center-pillars">ARCHITECT · ENGINEER · SCALE · DOMINATE</div>
-            <div className="hud-arrows">
-              <button type="button" onClick={() => scrollToSection("cherry")} aria-label="Previous section">
-                <ArrowLeft size={15} />
-              </button>
-              <button type="button" onClick={() => scrollToSection("about")} aria-label="Next section">
-                <ArrowRight size={15} />
-              </button>
             </div>
-          </div>
-        </section>
-
-        {/* ================================================================
-            CHAPTER 06 / 06 — ABOUT & CONTACT (PLATINUM TITANIUM)
-        ================================================================ */}
-        <section id="about" className="chapter-section chapter-platinum" aria-labelledby="about-headline">
-          <div className="chapter-bg">
-            <img
-              src="/cinematic/bg-about-platinum.jpg"
-              alt=""
-              className="chapter-bg-img"
-              loading="lazy"
-            />
-            <div className="chapter-shade shade-platinum" />
-          </div>
-
-          <div className="chapter-container platinum-wrap">
-            <div className="platinum-grid">
-              {/* Left: About Atherious Labs + Founder Nahid Alom */}
-              <div className="platinum-about gsap-reveal">
-                <span className="chapter-kicker kicker-platinum">
-                  ABOUT ATHERIOUS LABS · BANGLADESH TO THE WORLD
-                </span>
-                <h2 id="about-headline" className="platinum-title">
-                  <span className="metallic-platinum">BUILDING INTELLIGENT</span>
-                  <br />
-                  <span className="metallic-silver">SYSTEMS THAT LAST.</span>
-                </h2>
-                <p className="platinum-lead">
-                  Atherious Labs is a Bangladesh-born AI and product research lab engineering specialized software, autonomous intelligence, and digital infrastructure for global impact.
-                </p>
-
-                {/* Founder Spotlight */}
-                <div className="founder-platinum-card">
-                  <div className="founder-photo-box">
-                    <img
-                      src="/assets/founder.webp"
-                      alt="Nahid Alom — Founder & Director of Atherious Labs"
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="founder-meta">
-                    <span className="founder-role-tag">FOUNDER &amp; DIRECTOR</span>
-                    <h3>Nahid Alom</h3>
-                    <p>
-                      Leading the vision behind SunShot AI, LexGlobal BD, Cherry AI, JerseyOS, and VEXORA — uniting research rigor with 4K product craft.
-                    </p>
-                    <div className="founder-social-row">
-                      <a
-                        href="https://linkedin.com/in/nafiul-al-nahid"
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label="Nahid Alom on LinkedIn"
-                      >
-                        <Linkedin size={16} />
-                      </a>
-                      <a
-                        href="https://github.com/nafiulnahid17"
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label="Atherious Labs GitHub"
-                      >
-                        <Github size={16} />
-                      </a>
-                      <a
-                        href="mailto:contact@atheriouslabs.com"
-                        aria-label="Email Atherious Labs"
-                      >
-                        <Mail size={16} />
-                      </a>
-                      <span className="founder-note">Board &amp; Team profiles announced as confirmed</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 6 Core Capabilities */}
-                <div className="cap-mini-grid">
-                  {CAPABILITIES.map(({ icon: Icon, title, text }) => (
-                    <div key={title} className="cap-mini-card">
-                      <Icon size={18} />
-                      <div>
-                        <strong>{title}</strong>
-                        <span>{text}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Right: Contact, Investment & Partnership Hub */}
-              <div id="contact" className="platinum-contact gsap-reveal">
-                <div className="contact-console">
-                  <div className="console-head">
-                    <span className="chapter-kicker kicker-platinum">DIRECT CONTACT &amp; INQUIRIES</span>
-                    <h3>Let&apos;s Build the Next Breakthrough.</h3>
-                  </div>
-
-                  <div className="console-tabs" role="tablist">
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={contactTab === "project"}
-                      className={contactTab === "project" ? "is-active" : ""}
-                      onClick={() => setContactTab("project")}
-                    >
-                      Project Inquiry
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={contactTab === "investment"}
-                      className={contactTab === "investment" ? "is-active" : ""}
-                      onClick={() => setContactTab("investment")}
-                    >
-                      Investment &amp; Partners
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={contactTab === "challenge"}
-                      className={contactTab === "challenge" ? "is-active" : ""}
-                      onClick={() => setContactTab("challenge")}
-                    >
-                      Price Challenge
-                    </button>
-                  </div>
-
-                  <form className="console-form" onSubmit={handleContactSubmit}>
-                    <div className="al-form-row">
-                      <input
-                        aria-label="Your Name"
-                        name="name"
-                        placeholder="Your Name *"
-                        required
-                        maxLength={100}
-                      />
-                      <input
-                        aria-label="Your Email"
-                        name="email"
-                        type="email"
-                        placeholder="Your Email *"
-                        required
-                      />
-                    </div>
-                    <input
-                      aria-label="Subject"
-                      name="subject"
-                      placeholder={
-                        contactTab === "investment"
-                          ? "Fund / Organization & Partnership Focus *"
-                          : contactTab === "challenge"
-                            ? `Competing Quote (${currency}) & Project Type *`
-                            : "Project Subject *"
-                      }
-                      required
-                      maxLength={200}
-                    />
-                    <textarea
-                      aria-label="Message"
-                      name="message"
-                      rows={4}
-                      required
-                      placeholder={
-                        contactTab === "investment"
-                          ? "Share your investment inquiry, strategic partnership idea, or product interest..."
-                          : contactTab === "challenge"
-                            ? "Describe the deliverables in your competing quote and your desired launch timeline..."
-                            : "Tell us about your vision, timeline, and goals..."
-                      }
-                    />
-                    <div className="console-submit-row">
-                      <span className="console-trust">
-                        <ShieldCheck size={14} /> Direct to contact@atheriouslabs.com
-                      </span>
-                      <button type="submit" className="al-cta-primary al-cta-platinum">
-                        <span>Send Inquiry</span>
-                        <ArrowUpRight size={16} />
-                      </button>
-                    </div>
-                    {contactNote && (
-                      <p className="console-note" aria-live="polite">
-                        {contactNote}
-                      </p>
-                    )}
-                  </form>
-
-                  {/* Authentic Brand Direct Channels */}
-                  <div className="direct-channels">
-                    <a
-                      href="mailto:contact@atheriouslabs.com"
-                      className="al-pill-btn al-pill-platinum"
-                    >
-                      <EmailBrandIcon size={18} />
-                      <span>contact@atheriouslabs.com</span>
-                    </a>
-                    <a
-                      href="https://wa.me/8801700000000?text=Hello%20Atherious%20Labs"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="al-pill-btn al-pill-platinum"
-                    >
-                      <WhatsAppBrandIcon size={19} />
-                      <span>WhatsApp</span>
-                    </a>
-                    <a
-                      href="https://www.facebook.com/"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="al-pill-btn al-pill-platinum"
-                    >
-                      <FacebookBrandIcon size={19} />
-                      <span>Facebook</span>
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Luxury Platinum Footer */}
-            <footer className="al-footer">
-              <div className="al-footer-grid">
-                <div className="al-footer-brand">
-                  <div className="al-nav-brand">
-                    <AtheriousLogoMark className="al-nav-logo" />
-                    <span className="al-nav-wordmark">
-                      <strong>Atherious</strong> <em>Labs</em>
-                    </span>
-                  </div>
-                  <p>Ideas. Intelligence. Infrastructure. Engineering Intelligent Systems for the Future.</p>
-                </div>
-
-                <div>
-                  <h4>Universe</h4>
-                  <a href="#sunshot" onClick={(e) => { e.preventDefault(); scrollToSection("sunshot"); }}>SunShot AI</a>
-                  <a href="https://lexglobalbd.live/" target="_blank" rel="noreferrer">LexGlobal BD</a>
-                  <a href="#cherry" onClick={(e) => { e.preventDefault(); scrollToSection("cherry"); }}>Cherry AI</a>
-                  <a href="https://vexora.atheriouslabs.com/" target="_blank" rel="noreferrer">VEXORA</a>
-                  <a href="#solutions" onClick={(e) => { e.preventDefault(); scrollToSection("solutions"); }}>JerseyOS &amp; ReVector AI</a>
-                </div>
-
-                <div>
-                  <h4>Lab</h4>
-                  <a href="#home" onClick={(e) => { e.preventDefault(); scrollToSection("home"); }}>Homepage</a>
-                  <a href="#solutions" onClick={(e) => { e.preventDefault(); scrollToSection("solutions"); }}>Services &amp; Pricing</a>
-                  <a href="#about" onClick={(e) => { e.preventDefault(); scrollToSection("about"); }}>Founder &amp; Vision</a>
-                  <a href="#contact" onClick={(e) => { e.preventDefault(); scrollToSection("contact"); }}>Contact &amp; Partners</a>
-                </div>
-
-                <div>
-                  <h4>Release Updates</h4>
-                  <form className="footer-subscribe" onSubmit={handleSubscribe}>
-                    <input
-                      name="email"
-                      type="email"
-                      required
-                      placeholder="Your email"
-                      aria-label="Email for product updates"
-                    />
-                    <button type="submit" aria-label="Subscribe">
-                      <ArrowRight size={16} />
-                    </button>
-                  </form>
-                  {subscribeNote && <p className="footer-sub-note">{subscribeNote}</p>}
-                </div>
-              </div>
-
-              <div className="al-footer-bottom">
-                <span>© {new Date().getFullYear()} Atherious Labs. All rights reserved.</span>
-                <span>06 / 06 · VISION · PRECISION · LEGACY</span>
-              </div>
-            </footer>
-          </div>
+          </footer>
         </section>
       </main>
 
-      {/* Interactive Service Quotation / Price Challenge / Investment Modal */}
+      {/* ================================================================
+          PERSISTENT LENSVERSE BOTTOM CHROME
+          (Left: SWIPE TO EXPLORE + Brand Social Icons | Center: 6-Item Glass Dock | Right: ← 01 →)
+      ================================================================ */}
+      <div className="lv-bottom-bar">
+        <div className="lv-bottom-left">
+          <div className="lv-swipe-label">
+            <span className="lv-swipe-rule" aria-hidden="true" />
+            <span>SWIPE TO EXPLORE</span>
+          </div>
+          <div className="lv-social-icons" aria-label="Atherious Labs channels">
+            <a
+              href="https://www.facebook.com/"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Atherious Labs on Facebook"
+              title="Facebook"
+            >
+              <FacebookBrandIcon size={20} />
+            </a>
+            <a
+              href="https://wa.me/8801700000000?text=Hello%20Atherious%20Labs"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Chat on WhatsApp"
+              title="WhatsApp"
+            >
+              <WhatsAppBrandIcon size={20} />
+            </a>
+            <a
+              href="https://atheriouslabs.com"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Atherious Labs Website"
+              title="Website"
+            >
+              <GlobeBrandIcon size={18} />
+            </a>
+            <a
+              href="mailto:contact@atheriouslabs.com"
+              aria-label="Email Atherious Labs"
+              title="Email"
+            >
+              <EmailBrandIcon size={18} />
+            </a>
+          </div>
+        </div>
+
+        {/* Translucent Frosted Glass 6-Chapter Dock */}
+        <nav className="lv-dock" aria-label="Chapter switcher">
+          {DOCK_ITEMS.map(({ id, label, Icon }, idx) => (
+            <button
+              key={id}
+              type="button"
+              className={`lv-dock-btn ${activeChapter === idx ? "is-active" : ""}`}
+              onClick={() => scrollToSection(id)}
+              aria-label={label}
+              title={label}
+            >
+              <Icon size={16} />
+            </button>
+          ))}
+        </nav>
+
+        {/* Right Chapter Stepper ← 01 → */}
+        <div className="lv-stepper" aria-label="Previous and next chapter">
+          <button
+            type="button"
+            onClick={() => stepChapter(-1)}
+            aria-label="Previous chapter"
+          >
+            <ArrowLeft size={14} />
+          </button>
+          <span className="lv-stepper-num">0{activeChapter + 1}</span>
+          <button
+            type="button"
+            onClick={() => stepChapter(1)}
+            aria-label="Next chapter"
+          >
+            <ArrowRight size={14} />
+          </button>
+        </div>
+      </div>
+
+      {/* Quotation / Best Price Challenge / Investment Modal */}
       <QuoteModal
         open={quoteOpen}
         initialMode={quoteMode}

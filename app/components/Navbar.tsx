@@ -1,70 +1,68 @@
 "use client";
 
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { useState } from "react";
-import { AtheriousLogoMark } from "./SocialIcons";
+import type { QuoteMode } from "./QuoteModal";
 
-export type ChapterAccent = "blue" | "orange" | "gold" | "crimson" | "violet" | "platinum";
+export type ChapterTheme =
+  | "sapphire"
+  | "amber"
+  | "gold"
+  | "crimson"
+  | "amethyst"
+  | "platinum";
 
 interface NavbarProps {
   activeChapter: number;
-  accent: ChapterAccent;
   onNavigate: (sectionId: string) => void;
-  onOpenQuote: (mode?: "project" | "challenge" | "investment") => void;
+  onOpenQuote: (mode: QuoteMode) => void;
 }
 
-const NAV_ITEMS = [
-  { label: "Home", target: "home", chapters: [0] },
-  { label: "Products", target: "sunshot", chapters: [1, 2, 3] },
-  { label: "Solutions", target: "solutions", chapters: [4] },
-  { label: "About", target: "about", chapters: [5] },
-  { label: "Contact", target: "contact", chapters: [5] },
+const NAV_LINKS = [
+  { id: "home", label: "UNIVERSE", chapters: [0] },
+  { id: "sunshot", label: "PRODUCTS", chapters: [1, 2, 3] },
+  { id: "solutions", label: "SOLUTIONS", chapters: [4] },
+  { id: "about", label: "ABOUT", chapters: [5] },
+  { id: "contact", label: "CONTACT", chapters: [5] },
 ];
 
 export default function Navbar({
   activeChapter,
-  accent,
   onNavigate,
   onOpenQuote,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  function handleNavClick(target: string) {
+  function go(id: string) {
     setMobileOpen(false);
-    onNavigate(target);
+    onNavigate(id);
   }
 
   return (
-    <header className={`al-nav al-nav--${accent}`}>
-      <div className="al-nav-inner">
+    <header className="lv-nav">
+      <div className="lv-nav-inner">
         <a
           href="#home"
-          className="al-nav-brand"
+          className="lv-brand"
           onClick={(e) => {
             e.preventDefault();
-            handleNavClick("home");
+            go("home");
           }}
-          aria-label="Atherious Labs Home"
         >
-          <AtheriousLogoMark className="al-nav-logo" />
-          <span className="al-nav-wordmark">
-            <strong>Atherious</strong> <em>Labs</em>
-          </span>
+          ATHERIOUS LABS
         </a>
 
-        <span className="al-nav-divider" aria-hidden="true" />
-
-        <nav className="al-nav-links" aria-label="Primary navigation">
-          {NAV_ITEMS.map((item) => {
+        <nav className="lv-nav-links" aria-label="Primary navigation">
+          {NAV_LINKS.map((item) => {
             const isActive = item.chapters.includes(activeChapter);
             return (
               <a
-                key={item.label}
-                href={`#${item.target}`}
-                className={`al-nav-link ${isActive ? "is-active" : ""}`}
+                key={item.id}
+                href={`#${item.id}`}
+                className={isActive ? "is-active" : ""}
                 onClick={(e) => {
                   e.preventDefault();
-                  handleNavClick(item.target);
+                  go(item.id);
                 }}
               >
                 {item.label}
@@ -73,22 +71,22 @@ export default function Navbar({
           })}
         </nav>
 
-        <div className="al-nav-right">
+        <div className="lv-nav-actions">
           <button
             type="button"
-            className="al-nav-cta"
+            className="lv-nav-cta"
             onClick={() => onOpenQuote("project")}
           >
-            <span>Let&apos;s Build</span>
-            <ArrowUpRight size={15} />
+            <span>LET&apos;S BUILD</span>
+            <ArrowRight size={13} />
           </button>
 
           <button
             type="button"
-            className="al-nav-burger"
+            className="lv-mobile-toggle"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen(!mobileOpen)}
+            onClick={() => setMobileOpen((prev) => !prev)}
           >
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -96,31 +94,51 @@ export default function Navbar({
       </div>
 
       {mobileOpen && (
-        <div className="al-mobile-drawer">
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.label}
-              href={`#${item.target}`}
-              className="al-mobile-link"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick(item.target);
+        <div className="lv-mobile-drawer" role="dialog" aria-label="Mobile navigation">
+          <div className="lv-mobile-drawer-links">
+            <button type="button" onClick={() => go("home")}>
+              <span>01</span> Universe — Atherious Labs
+            </button>
+            <button type="button" onClick={() => go("sunshot")}>
+              <span>02</span> SunShot AI
+            </button>
+            <button type="button" onClick={() => go("lexglobal")}>
+              <span>03</span> LexGlobal BD
+            </button>
+            <button type="button" onClick={() => go("cherry")}>
+              <span>04</span> Cherry AI
+            </button>
+            <button type="button" onClick={() => go("solutions")}>
+              <span>05</span> Services &amp; Pricing
+            </button>
+            <button type="button" onClick={() => go("about")}>
+              <span>06</span> About &amp; Contact
+            </button>
+          </div>
+          <div className="lv-mobile-drawer-actions">
+            <button
+              type="button"
+              className="lv-pill-cta"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenQuote("project");
               }}
             >
-              {item.label}
-            </a>
-          ))}
-          <button
-            type="button"
-            className="al-nav-cta al-mobile-cta"
-            onClick={() => {
-              setMobileOpen(false);
-              onOpenQuote("project");
-            }}
-          >
-            <span>Let&apos;s Build</span>
-            <ArrowUpRight size={15} />
-          </button>
+              <span>REQUEST QUOTATION</span>
+              <ArrowRight size={14} />
+            </button>
+            <button
+              type="button"
+              className="lv-pill-cta lv-pill-subtle"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenQuote("challenge");
+              }}
+            >
+              <span>MARKET BEST PRICE CHALLENGE</span>
+              <ArrowRight size={14} />
+            </button>
+          </div>
         </div>
       )}
     </header>

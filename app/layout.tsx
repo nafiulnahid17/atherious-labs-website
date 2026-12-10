@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const viewport: Viewport = {
-  themeColor: "#030816",
+  themeColor: "#071022",
   width: "device-width",
   initialScale: 1,
 };
@@ -29,15 +29,15 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Atherious Labs — Engineering Intelligent Systems for the Future",
     description:
-      "Explore the Atherious Labs universe: SunShot AI, LexGlobal BD, Cherry AI, custom 3D engineering, and enterprise AI systems.",
+      "Explore the Atherious Labs universe: SunShot AI, LexGlobal BD, Cherry AI, custom AI systems, and enterprise platforms.",
     url: "https://atheriouslabs.com",
     siteName: "Atherious Labs",
     images: [
       {
-        url: "/cinematic/bg-hero-blue.jpg",
-        width: 1920,
-        height: 1080,
-        alt: "Atherious Labs — Engineering The Future",
+        url: "/assets/orbit-logo.png",
+        width: 1200,
+        height: 630,
+        alt: "Atherious Labs — Engineering the Future",
       },
     ],
     type: "website",
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     title: "Atherious Labs — Engineering Intelligent Systems for the Future",
     description:
       "A Bangladesh-born AI and product research lab building specialized intelligent software and digital infrastructure.",
-    images: ["/cinematic/bg-hero-blue.jpg"],
+    images: ["/assets/orbit-logo.png"],
   },
 };
 
@@ -78,7 +78,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Mrs+Saint+Delafield&display=swap"
           rel="stylesheet"
         />
       </head>
