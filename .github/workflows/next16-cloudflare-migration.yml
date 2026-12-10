@@ -1,13 +1,12 @@
-name: Validate Next.js 16 Cloudflare migration
+name: Validate OpenNext runtime compatibility
 on:
   push:
-    branches: [main]
-    paths:
-      - '.github/workflows/next16-cloudflare-migration.yml'
+    branches: [fix/opennext-runtime-compatibility]
+    paths: ['.github/workflows/next16-cloudflare-migration.yml']
 permissions:
   contents: write
 concurrency:
-  group: next16-cloudflare-migration
+  group: opennext-runtime-migration
   cancel-in-progress: false
 jobs:
   migrate:
@@ -18,24 +17,39 @@ jobs:
       npm_config_registry: https://registry.npmjs.org/
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           registry-url: https://registry.npmjs.org/
-      - name: Upgrade supported Next.js version
+      - name: Update compatible adapter and Wrangler
         run: |
-          npm install 'next@^16.3.8' --save-exact --no-audit --no-fund
-          npm pkg set 'scripts.build=next build --webpack'
-          npm install --package-lock-only --no-audit --no-fund
-          node -e "const p=require('./package-lock.json');if(Object.values(p.packages).some(x=>x.resolved?.includes('replit.internal')))process.exit(1)"
+          npm install --save-exact '@opennextjs/cloudflare@1.20.20' 'next@16.5.1' --no-audit --no-fund
+          npm install --save-dev --save-exact wrangler@latest --no-audit --no-fund
           npm ci --no-audit --no-fund
-      - name: Validate Cloudflare build
+          npm ls next @opennextjs/cloudflare wrangler
+      - name: Build Worker
         run: npm run cf:build
-      - name: Commit validated dependency upgrade
+      - name: Test actual Worker runtime
+        shell: bash
+        run: |
+          npx wrangler dev --local --ip 127.0.0.1 --port 8787 > /tmp/worker.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true; cat /tmp/worker.log' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS --max-time 5 http://127.0.0.1:8787/ -o /tmp/home.html; then break; fi
+            sleep 2
+          done
+          curl -fsS --max-time 15 http://127.0.0.1:8787/ -o /tmp/home.html
+          grep -qi 'atherious' /tmp/home.html
+          curl -fsS --max-time 15 'http://127.0.0.1:8787/?skipIntro=1' -o /tmp/skip.html
+          grep -qi 'atherious' /tmp/skip.html
+      - name: Commit only after runtime succeeds
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add package.json package-lock.json
           git diff --cached --quiet && exit 0
-          git commit -m 'fix: upgrade to supported Next.js 16 for Cloudflare'
+          git commit -m 'fix: align OpenNext adapter with Next.js 16.5 and validate Worker runtime'
           git push origin HEAD:main
