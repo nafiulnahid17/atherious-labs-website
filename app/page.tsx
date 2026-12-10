@@ -414,7 +414,7 @@ export default function HomePage() {
   return (
     <div ref={mainRef} className={`lv-root lv-theme--${currentTheme}`}>
       {/* 8–10s Cinematic Editorial Intro */}
-      <IntroSplash visible={introVisible} onComplete={closeIntro} />
+      {introVisible && <IntroSplash onComplete={closeIntro} />}
 
       {/* Minimal Luxury Header */}
       <Navbar

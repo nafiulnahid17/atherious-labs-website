@@ -421,6 +421,7 @@ html:has(.lv-intro) { overflow: hidden; }
 
 @media (max-width: 960px) {
   :root { --gutter: clamp(20px, 6vw, 54px); --nav-size: 68px; --dock-space: 105px; }
+  html { scroll-padding-bottom: var(--dock-space); }
   .lv-nav-links, .lv-nav-cta { display: none; }
   .lv-nav-actions { display: flex; }
   .lv-brand { font-size: clamp(24px, 6.2vw, 37px); }
@@ -431,7 +432,8 @@ html:has(.lv-intro) { overflow: hidden; }
   .lv-stage-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; min-height: 0; }
   .lv-visual { order: -1; height: clamp(280px, 37svh, 445px); }
   .lv-product-grid { gap: 10px; }
-  .lv-product-grid .lv-specs { margin-block: .2rem; }
+  .lv-product-grid .lv-cta-group { order: 1; }
+  .lv-product-grid .lv-specs { order: 2; margin-block: .2rem; }
   .lv-rail { align-items: center; gap: 12px; text-align: center; }
   .lv-headline, .lv-hero-grid .lv-headline, .lv-about-grid .lv-headline, .lv-chapter-05 .lv-headline {
     font-size: clamp(49px, 12vw, 86px);
@@ -465,7 +467,7 @@ html:has(.lv-intro) { overflow: hidden; }
   .lv-cherry-silk { right: calc(-1 * var(--gutter)); bottom: 0; width: 110%; }
   .lv-cherry-chips { width: 48%; right: -4%; top: 23%; }
   .lv-cherry-orb { width: 25%; right: 9%; }
-  .lv-justice-wrap { width: min(89%, 34vh); left: 4%; }
+  .lv-justice-wrap { width: min(89%, 34vh); left: 4%; top: 44%; }
   .lv-bd-map { width: 51%; right: -4%; top: 26%; }
   .lv-lex-seal-float { width: 24%; top: 44%; }
 
@@ -587,23 +589,6 @@ html:has(.lv-intro) { overflow: hidden; }
 
 .lv-pill-cta { translate: var(--magnet-x, 0) var(--magnet-y, 0); transition: translate .18s ease-out, background .22s, color .22s, border-color .22s; }
 .lv-visual { translate: 0 var(--art-offset, 0); }
-.lv-intro { background: radial-gradient(ellipse at 56% 44%, #162d4b, #0c1522 53%, #080d17); }
-.lv-intro-bg { background: url("/cinematic/studio-grain.webp") repeat; opacity: .14; mix-blend-mode: soft-light; }
-.intro-frag { background: none; border: 0; box-shadow: none; }
-.intro-orbit-ring {
-  width: 108%;
-  height: auto;
-  border: 0;
-  box-shadow: none;
-  rotate: -9deg;
-  scale: 1 .68;
-  filter: brightness(.68) saturate(.45);
-}
-.intro-logo-wrap { width: 95%; }
-.intro-brand { font-size: 1.6rem; letter-spacing: .1em; }
-.intro-sub { letter-spacing: .15em; }
-.lv-skip-btn { letter-spacing: .08em; background: transparent; min-height: 42px; }
-
 @font-face {
   font-family: "Instrument Serif";
   src: url("/fonts/instrument-serif.woff2") format("woff2");
