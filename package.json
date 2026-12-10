@@ -13,17 +13,23 @@
     "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "latest",
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.187.0",
+    "gsap": "^3.15.1",
     "lucide-react": "^0.468.0",
-    "next": "^15.1.0",
+    "next": "^15.5.29",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "typescript": "^5.7.2",
-    "@opennextjs/cloudflare": "latest"
+    "three": "^0.187.0",
+    "typescript": "^5.7.2"
   },
   "devDependencies": {
     "wrangler": "latest"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.2"
   }
 }
