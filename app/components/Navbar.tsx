@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, Equal, X } from "lucide-react";
 import { useState } from "react";
 import type { QuoteMode } from "./QuoteModal";
 
@@ -14,6 +14,7 @@ export type ChapterTheme =
 
 interface NavbarProps {
   activeChapter: number;
+  inert: boolean;
   onNavigate: (sectionId: string) => void;
   onOpenQuote: (mode: QuoteMode) => void;
 }
@@ -28,6 +29,7 @@ const NAV_LINKS = [
 
 export default function Navbar({
   activeChapter,
+  inert,
   onNavigate,
   onOpenQuote,
 }: NavbarProps) {
@@ -39,7 +41,7 @@ export default function Navbar({
   }
 
   return (
-    <header className="lv-nav">
+    <header className="lv-nav" inert={inert}>
       <div className="lv-nav-inner">
         <a
           href="#home"
@@ -88,7 +90,7 @@ export default function Navbar({
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
           >
-            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+            {mobileOpen ? <X size={20} /> : <Equal size={26} strokeWidth={1.35} />}
           </button>
         </div>
       </div>

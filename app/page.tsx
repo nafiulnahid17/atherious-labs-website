@@ -7,40 +7,31 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  Code2,
   Compass,
   Github,
-  Grid,
-  Home as HomeIcon,
   Image as ImageIcon,
   Layers,
   Linkedin,
   Mail,
   Mic,
-  Music,
-  Phone,
   Play,
   Scale,
   Send,
-  Settings,
   ShieldCheck,
   Sparkles,
   Sun,
   User,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import AmbientPrismCanvas from "./components/AmbientPrismCanvas";
+import { whatsappUrl } from "./contact";
 import IntroSplash from "./components/IntroSplash";
 import Navbar, { type ChapterTheme } from "./components/Navbar";
 import QuoteModal, { type CurrencyCode, type QuoteMode } from "./components/QuoteModal";
 import ServiceWheel, { type ServiceItem } from "./components/ServiceWheel";
 import {
-  BangladeshConstellation,
   EmailBrandIcon,
   FacebookBrandIcon,
   GlobeBrandIcon,
-  LexGlobalSeal,
-  SunshotEmblem,
   WhatsAppBrandIcon,
 } from "./components/SocialIcons";
 
@@ -64,22 +55,18 @@ const DOCK_ITEMS = [
   { id: "about", label: "06 About & Contact", Icon: User },
 ];
 
-const SUNSHOT_MODES: Record<string, { label: string; reply: string }> = {
+const SUNSHOT_MODES: Record<string, { label: string }> = {
   create: {
     label: "AI Image Generation",
-    reply: "4K photorealistic concept rendered in 1.8s.",
   },
   video: {
     label: "AI Video Creation",
-    reply: "60fps studio sequence synthesized with volumetric light.",
   },
   code: {
     label: "Smart Coding",
-    reply: "Full-stack TypeScript module generated & verified.",
   },
   more: {
     label: "Intelligent Chat",
-    reply: "Multi-modal reasoning active across 128K context.",
   },
 };
 
@@ -92,6 +79,7 @@ const CHERRY_PROMPTS = [
 const SERVICES: ServiceItem[] = [
   {
     id: "flagship-3d",
+    priceLabel: "4K Web",
     shortLabel: "FLAGSHIP\n4K WEB",
     title: "Flagship 4K & 3D Web",
     subtitle: "Cinematic WebGL, GSAP & Next.js",
@@ -108,6 +96,7 @@ const SERVICES: ServiceItem[] = [
   },
   {
     id: "ai-systems",
+    priceLabel: "Custom AI",
     shortLabel: "CUSTOM\nAI SYSTEMS",
     title: "Custom AI & Agents",
     subtitle: "LLMs, Voice & Domain Automation",
@@ -124,6 +113,7 @@ const SERVICES: ServiceItem[] = [
   },
   {
     id: "enterprise-os",
+    priceLabel: "Enterprise OS",
     shortLabel: "ENTERPRISE\nOS",
     title: "Production & Business OS",
     subtitle: "JerseyOS · ReVector AI · VEXORA",
@@ -140,6 +130,7 @@ const SERVICES: ServiceItem[] = [
   },
   {
     id: "research-retainer",
+    priceLabel: "Ongoing Support",
     shortLabel: "ONGOING\nR&D SUPPORT",
     title: "Dedicated R&D Partner",
     subtitle: "Embedded Atherious Engineering Squad",
@@ -156,12 +147,23 @@ const SERVICES: ServiceItem[] = [
   },
 ];
 
+function StudioObjects() {
+  return (
+    <div className="lv-studio-objects lv-parallax-med" aria-hidden="true">
+      <img src="/cinematic/metal-ring.webp" alt="" />
+      <img src="/cinematic/prism.webp" alt="" />
+      <img src="/cinematic/metal-ring.webp" alt="" />
+      <img src="/cinematic/prism.webp" alt="" />
+    </div>
+  );
+}
+
 export default function HomePage() {
   const mainRef = useRef<HTMLDivElement>(null);
   const [introVisible, setIntroVisible] = useState(true);
   const [activeChapter, setActiveChapter] = useState(0);
   const [currency, setCurrency] = useState<CurrencyCode>("BDT");
-  const [selectedServiceIdx, setSelectedServiceIdx] = useState(0);
+  const [selectedServiceIdx, setSelectedServiceIdx] = useState(3);
 
   // Modal state
   const [quoteOpen, setQuoteOpen] = useState(false);
@@ -170,8 +172,8 @@ export default function HomePage() {
 
   // Interactive SunShot phone state
   const [sunshotInput, setSunshotInput] = useState("");
-  const [sunshotReply, setSunshotReply] = useState("Ready — select a capability or ask anything.");
-  const [sunshotActiveTile, setSunshotActiveTile] = useState<string>("create");
+  const [sunshotReply, setSunshotReply] = useState("");
+  const [sunshotActiveTile, setSunshotActiveTile] = useState<string | null>(null);
 
   // Interactive Cherry voice state
   const [cherryListening, setCherryListening] = useState(true);
@@ -189,6 +191,8 @@ export default function HomePage() {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
       setIntroVisible(false);
+    } else if (!window.location.hash) {
+      window.scrollTo({ top: 0, behavior: "instant" });
     }
   }, []);
 
@@ -199,6 +203,7 @@ export default function HomePage() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
       const nx = (e.clientX / window.innerWidth - 0.5) * 2;
       const ny = (e.clientY / window.innerHeight - 0.5) * 2;
       root.style.setProperty("--mx", nx.toFixed(4));
@@ -246,6 +251,19 @@ export default function HomePage() {
             );
           }
 
+          const visual = sec.querySelector<HTMLElement>(".lv-visual");
+          if (visual) {
+            gsap.fromTo(visual, { "--art-offset": "25px" }, {
+              "--art-offset": "-25px",
+              ease: "none",
+              scrollTrigger: {
+                trigger: sec,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+              },
+            });
+          }
           const watermark = sec.querySelector<HTMLElement>(".lv-watermark");
           if (watermark) {
             gsap.fromTo(
@@ -273,7 +291,10 @@ export default function HomePage() {
   const scrollToSection = useCallback((id: string) => {
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        block: "start",
+      });
     }
   }, []);
 
@@ -294,7 +315,7 @@ export default function HomePage() {
   function handleSunshotSubmit(e: FormEvent) {
     e.preventDefault();
     if (!sunshotInput.trim()) return;
-    setSunshotReply(`SunShot AI: Synthesizing "${sunshotInput.trim()}" across multimodal engines...`);
+    setSunshotReply(`Example prompt: “${sunshotInput.trim()}”`);
     setSunshotInput("");
   }
 
@@ -335,25 +356,48 @@ export default function HomePage() {
     setSubscribeNote("Release update request prepared.");
   }
 
+  useEffect(() => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
+    const buttons = Array.from(mainRef.current?.querySelectorAll<HTMLElement>(".lv-pill-cta") ?? []);
+    const cleanups = buttons.map((button) => {
+      const move = (event: PointerEvent) => {
+        const box = button.getBoundingClientRect();
+        button.style.setProperty("--magnet-x", `${(event.clientX - box.left - box.width / 2) * 0.08}px`);
+        button.style.setProperty("--magnet-y", `${(event.clientY - box.top - box.height / 2) * 0.2}px`);
+      };
+      const reset = () => {
+        button.style.removeProperty("--magnet-x");
+        button.style.removeProperty("--magnet-y");
+      };
+      button.addEventListener("pointermove", move);
+      button.addEventListener("pointerleave", reset);
+      return () => {
+        button.removeEventListener("pointermove", move);
+        button.removeEventListener("pointerleave", reset);
+      };
+    });
+    return () => cleanups.forEach((cleanup) => cleanup());
+  }, []);
+
+  const closeIntro = useCallback(() => setIntroVisible(false), []);
+
   const currentTheme = CHAPTER_THEMES[activeChapter] ?? "sapphire";
   const selectedService = SERVICES[selectedServiceIdx] ?? SERVICES[0];
 
   return (
     <div ref={mainRef} className={`lv-root lv-theme--${currentTheme}`}>
       {/* 8–10s Cinematic Editorial Intro */}
-      <IntroSplash visible={introVisible} onComplete={() => setIntroVisible(false)} />
-
-      {/* Subtle Sculptural 3D Glass Prisms & Brushed Rings */}
-      <AmbientPrismCanvas activeChapter={activeChapter} />
+      <IntroSplash visible={introVisible} onComplete={closeIntro} />
 
       {/* Minimal Luxury Header */}
       <Navbar
         activeChapter={activeChapter}
+        inert={introVisible}
         onNavigate={scrollToSection}
         onOpenQuote={(mode) => openQuoteModal(mode)}
       />
 
-      <main>
+      <main inert={introVisible}>
         {/* ================================================================
             01 / 06 — ATHERIOUS LABS (MIDNIGHT SAPPHIRE EDITORIAL)
         ================================================================ */}
@@ -369,14 +413,14 @@ export default function HomePage() {
                 <strong>01</strong>
                 <span>/ 06</span>
               </div>
-              <p className="lv-kicker">BD TOP RANKING AI INNOVATION LAB</p>
+              <p className="lv-kicker">BANGLADESH AI RESEARCH LAB</p>
               <h1 id="hero-headline" className="lv-headline">
                 Engineering
                 <br />
                 the Future.
               </h1>
               <p className="lv-lead">
-                Bangladesh-born AI and product research lab building intelligent software, digital infrastructure, and scalable systems for real-world impact.
+                Engineering Intelligent Systems for the Future.
               </p>
 
               <dl className="lv-specs">
@@ -412,15 +456,15 @@ export default function HomePage() {
 
             {/* Center/Right Monumental 3D Atherious Emblem */}
             <div className="lv-visual lv-hero-visual">
-              <div className="lv-hero-halo" aria-hidden="true" />
               <div className="lv-emblem-float lv-parallax-strong">
                 <img
-                  src="/cinematic/logo-a-3d.png"
-                  alt="Atherious Labs 3D Sapphire Orbital Emblem"
+                  src="/cinematic/atherious-emblem.webp"
+                  alt="Atherious Labs orbital emblem"
                   className="lv-emblem-img"
                   fetchPriority="high"
                 />
               </div>
+              <StudioObjects />
               <div className="lv-floor-shadow" aria-hidden="true" />
             </div>
           </div>
@@ -433,31 +477,6 @@ export default function HomePage() {
           <div className="lv-watermark" aria-hidden="true">
             SUNSHOT
           </div>
-
-          {/* Flowing silk-gold architectural ribbon matching Mockup 02 */}
-          <svg className="lv-silk-ribbon lv-ribbon-amber" viewBox="0 0 1200 700" fill="none" aria-hidden="true">
-            <path
-              d="M680 650 C880 560, 1080 430, 1040 240 C1010 100, 1140 50, 1240 20"
-              stroke="url(#amber-ribbon-grad)"
-              strokeWidth="18"
-              strokeLinecap="round"
-              opacity="0.48"
-            />
-            <path
-              d="M640 520 C840 460, 950 280, 1180 180"
-              stroke="url(#amber-ribbon-grad)"
-              strokeWidth="6"
-              strokeLinecap="round"
-              opacity="0.35"
-            />
-            <defs>
-              <linearGradient id="amber-ribbon-grad" x1="650" y1="600" x2="1200" y2="50" gradientUnits="userSpaceOnUse">
-                <stop stopColor="#f59e0b" stopOpacity="0" />
-                <stop offset="0.45" stopColor="#fde68a" />
-                <stop offset="1" stopColor="#d97706" stopOpacity="0.2" />
-              </linearGradient>
-            </defs>
-          </svg>
 
           <div className="lv-stage-grid lv-product-grid">
             <div className="lv-rail lv-reveal">
@@ -472,7 +491,7 @@ export default function HomePage() {
                 the Limits.
               </h2>
               <p className="lv-lead">
-                One intelligence. Infinite possibilities. Unified image generation, cinema-grade video synthesis, smart coding, and deep reasoning.
+                One intelligence.<br />Infinite possibilities.
               </p>
 
               <dl className="lv-specs">
@@ -499,61 +518,35 @@ export default function HomePage() {
             </div>
 
             <div className="lv-visual lv-sunshot-visual lv-reveal">
-              {/* Interactive Photorealistic SunShot Smartphone */}
-              <div className="lv-phone lv-phone-sunshot lv-parallax-strong">
-                <div className="lv-phone-frame">
-                  <div className="lv-phone-status">
-                    <span>10:24</span>
-                    <span className="lv-phone-island" />
-                    <span>5G</span>
-                  </div>
-                  <div className="lv-phone-screen lv-sun-screen">
-                    <SunshotEmblem className="lv-phone-sun-logo" />
-                    <div className="lv-sun-wordmark">Sunshot</div>
-
-                    <form className="lv-sun-prompt" onSubmit={handleSunshotSubmit}>
-                      <input
-                        type="text"
-                        value={sunshotInput}
-                        onChange={(e) => setSunshotInput(e.target.value)}
-                        placeholder="Ask anything..."
-                        aria-label="Ask SunShot AI"
-                      />
-                      <button type="submit" aria-label="Send prompt">
-                        <Send size={12} />
-                      </button>
-                    </form>
-
-                    <div className="lv-sun-tiles">
-                      {[
-                        { key: "create", label: "Create", Icon: ImageIcon },
-                        { key: "video", label: "Video", Icon: Play },
-                        { key: "code", label: "Code", Icon: Code2 },
-                        { key: "more", label: "More", Icon: Grid },
-                      ].map(({ key, label, Icon }) => (
-                        <button
-                          key={key}
-                          type="button"
-                          className={`lv-sun-tile ${sunshotActiveTile === key ? "is-active" : ""}`}
-                          onClick={() => {
-                            setSunshotActiveTile(key);
-                            setSunshotReply(SUNSHOT_MODES[key].reply);
-                          }}
-                        >
-                          <Icon size={17} />
-                          <span>{label}</span>
-                        </button>
-                      ))}
-                    </div>
-
-                    <div className="lv-sun-reply">{sunshotReply}</div>
-                  </div>
+              <img className="lv-art lv-sun-orbit" src="/cinematic/sunshot-orbit.webp" alt="" loading="lazy" />
+              <img className="lv-art lv-sun-emblem" src="/cinematic/sunshot-emblem.webp" alt="" loading="lazy" />
+              <div className="lv-device lv-device-sun lv-parallax-strong">
+                <img src="/cinematic/sunshot-device.webp" alt="SunShot AI smartphone preview" loading="lazy" />
+                <form className="lv-device-prompt" onSubmit={handleSunshotSubmit}>
+                  <input
+                    value={sunshotInput}
+                    onChange={(e) => setSunshotInput(e.target.value)}
+                    placeholder="Ask anything..."
+                    aria-label="Try an example SunShot prompt"
+                    maxLength={160}
+                  />
+                  <button type="submit" aria-label="Preview prompt"><Send size={16} /></button>
+                </form>
+                <div className="lv-device-tiles">
+                  {Object.entries(SUNSHOT_MODES).map(([key, mode]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-label={mode.label}
+                      aria-pressed={sunshotActiveTile === key}
+                      onClick={() => {
+                        setSunshotActiveTile(key);
+                        setSunshotReply(mode.label);
+                      }}
+                    />
+                  ))}
                 </div>
-              </div>
-
-              {/* Floating Golden SunShot Spiral Emblem on right matching Mockup 02 */}
-              <div className="lv-sunshot-orb lv-parallax-med" aria-hidden="true">
-                <SunshotEmblem className="lv-sunshot-orb-svg" />
+                <output className="lv-device-output" aria-live="polite">{sunshotReply}</output>
               </div>
             </div>
           </div>
@@ -573,14 +566,14 @@ export default function HomePage() {
                 <strong>03</strong>
                 <span>/ 06</span>
               </div>
-              <p className="lv-kicker">LEGAL INTELLIGENCE · A PRODUCT OF ATHERIOUS LABS</p>
+              <p className="lv-kicker">LEGAL INTELLIGENCE</p>
               <h2 id="lexglobal-headline" className="lv-headline">
                 Justice Meets
                 <br />
                 Intelligence.
               </h2>
               <p className="lv-lead">
-                Bangladesh&apos;s AI-powered legal ecosystem empowering everyday citizens, practicing lawyers, and law students with instant statutory intelligence.
+                Bangladesh’s AI-powered legal ecosystem for people, lawyers and students.
               </p>
 
               <dl className="lv-specs">
@@ -608,26 +601,17 @@ export default function HomePage() {
             </div>
 
             <div className="lv-visual lv-lex-visual lv-reveal">
-              <BangladeshConstellation className="lv-bd-map lv-parallax-med" />
-
+              <img className="lv-art lv-bd-map" src="/cinematic/bangladesh-map.webp" alt="Map of Bangladesh" loading="lazy" />
+              <img className="lv-art lv-lex-light" src="/cinematic/lexglobal-light.webp" alt="" loading="lazy" />
               <div className="lv-justice-wrap lv-parallax-strong">
                 <img
-                  src="/cinematic/statue-justice-3d.png"
-                  alt="Bronze Lady Justice Statue holding scales"
+                  src="/cinematic/justice-ensemble.webp"
+                  alt="Bronze Lady Justice with scales, a gavel and books"
                   className="lv-justice-img"
                   loading="lazy"
                 />
               </div>
-
-              <div className="lv-lex-seal-float lv-parallax-med">
-                <LexGlobalSeal className="lv-lex-seal-svg" />
-              </div>
-
-              <div className="lv-law-books" aria-hidden="true">
-                <span>JUSTICE</span>
-                <span>LAW</span>
-                <span>BANGLADESH</span>
-              </div>
+              <img className="lv-art lv-lex-seal-float lv-parallax-med" src="/cinematic/lexglobal-seal.webp" alt="LexGlobal BD" loading="lazy" />
             </div>
           </div>
         </section>
@@ -639,9 +623,6 @@ export default function HomePage() {
           <div className="lv-watermark" aria-hidden="true">
             CHERRY
           </div>
-
-          {/* Flowing Crimson Silk Fabric Wave Layer matching Mockup 04 */}
-          <div className="lv-crimson-silk" aria-hidden="true" />
 
           <div className="lv-stage-grid lv-product-grid">
             <div className="lv-rail lv-reveal">
@@ -656,12 +637,12 @@ export default function HomePage() {
                 Your Control.
               </h2>
               <p className="lv-lead">
-                &ldquo;Hey Cherry.&rdquo; — Your intelligent AI voice assistant orchestrating calls, media, applications, and smart environments with natural speech.
+                Hey Cherry — intelligent voice automation across calls, media and home.
               </p>
 
               <dl className="lv-specs">
                 <div>
-                  <dt>WAKE PHRASE</dt>
+                  <dt>WAKE</dt>
                   <dd>Hey Cherry</dd>
                 </div>
                 <div>
@@ -683,64 +664,22 @@ export default function HomePage() {
             </div>
 
             <div className="lv-visual lv-cherry-visual lv-reveal">
-              {/* Interactive Photorealistic Cherry Smartphone */}
-              <div className="lv-phone lv-phone-cherry lv-parallax-strong">
-                <div className="lv-phone-frame">
-                  <div className="lv-phone-status">
-                    <span>9:41</span>
-                    <span className="lv-phone-island" />
-                    <span>5G</span>
-                  </div>
-                  <div className="lv-phone-screen lv-cherry-screen">
-                    <div className="lv-cherry-mini-orb" aria-hidden="true" />
-                    <div className="lv-cherry-logo">
-                      Cherr<span>y</span>
-                    </div>
-
-                    <button
-                      type="button"
-                      className={`lv-cherry-mic ${cherryListening ? "is-listening" : ""}`}
-                      onClick={handleCherryMicClick}
-                      aria-label={cherryListening ? "Pause Cherry listening" : "Activate Cherry listening"}
-                    >
-                      <Mic size={24} />
-                    </button>
-
-                    <div className="lv-cherry-status">
-                      {cherryListening ? "Listening..." : "Tap mic to speak"}
-                    </div>
-                    <div className="lv-cherry-prompt">{CHERRY_PROMPTS[cherryPromptIdx]}</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Floating Crimson Voice Orb + 5 Ruby App Tiles matching Mockup 04 */}
-              <div className="lv-cherry-orbit lv-parallax-med" aria-hidden="true">
-                <div className={`lv-cherry-hero-orb ${cherryListening ? "is-pulsing" : ""}`}>
-                  <svg viewBox="0 0 120 120" className="lv-cherry-wave-svg">
-                    <path
-                      d="M12 60 Q32 28, 52 60 T90 60 T112 60"
-                      fill="none"
-                      stroke="#fda4af"
-                      strokeWidth="3.2"
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d="M10 62 Q38 88, 62 52 T112 60"
-                      fill="none"
-                      stroke="#f43f5e"
-                      strokeWidth="2.4"
-                      strokeLinecap="round"
-                      opacity="0.8"
-                    />
-                  </svg>
-                </div>
-
-                <span className="lv-ruby-tile tile-1"><Phone size={17} /></span>
-                <span className="lv-ruby-tile tile-2"><Grid size={17} /></span>
-                <span className="lv-ruby-tile tile-3"><Music size={17} /></span>
-                <span className="lv-ruby-tile tile-4"><HomeIcon size={17} /></span>
-                <span className="lv-ruby-tile tile-5"><Settings size={17} /></span>
+              <img className="lv-art lv-cherry-silk" src="/cinematic/cherry-silk.webp" alt="" loading="lazy" />
+              <img className="lv-art lv-cherry-chips lv-parallax-med" src="/cinematic/cherry-chips.webp" alt="" loading="lazy" />
+              <img className="lv-art lv-cherry-orb" src="/cinematic/cherry-orb.webp" alt="" loading="lazy" />
+              <div className="lv-device lv-device-cherry lv-parallax-strong">
+                <img src="/cinematic/cherry-device.webp" alt="Cherry AI voice assistant preview" loading="lazy" />
+                <button
+                  type="button"
+                  className="lv-device-mic"
+                  onClick={handleCherryMicClick}
+                  aria-pressed={cherryListening}
+                  aria-label={cherryListening ? "Pause listening preview" : "Resume listening preview"}
+                />
+                <output className="lv-cherry-device-status" aria-live="polite">
+                  {cherryListening ? "Listening..." : "Tap mic to speak"}
+                </output>
+                {cherryPromptIdx !== 0 && <p className="lv-cherry-device-example">{CHERRY_PROMPTS[cherryPromptIdx]}</p>}
               </div>
             </div>
           </div>
@@ -760,7 +699,7 @@ export default function HomePage() {
                 <strong>05</strong>
                 <span>/ 06</span>
               </div>
-              <p className="lv-kicker">SERVICES &amp; TRANSPARENT PRICING</p>
+              <p className="lv-kicker">SERVICES &amp; PRICING</p>
               <h2 id="solutions-headline" className="lv-headline">
                 Engineered
                 <br />
@@ -788,15 +727,16 @@ export default function HomePage() {
               </div>
 
               {/* Verified Service Prices — clickable & synced with the 3D Wheel */}
-              <div className="lv-price-rows" role="list">
+              <div className="lv-price-rows" aria-label="Service prices">
                 {SERVICES.map((svc, idx) => (
                   <button
                     key={svc.id}
                     type="button"
                     className={`lv-price-row ${selectedServiceIdx === idx ? "is-selected" : ""}`}
                     onClick={() => setSelectedServiceIdx(idx)}
+                    aria-pressed={selectedServiceIdx === idx}
                   >
-                    <span className="lv-price-name">{svc.title}</span>
+                    <span className="lv-price-name">{svc.priceLabel}</span>
                     <span className="lv-price-line" aria-hidden="true" />
                     <span className="lv-price-val">
                       {currency === "BDT" ? svc.bdt : svc.usd}
@@ -807,7 +747,8 @@ export default function HomePage() {
               </div>
 
               {/* Selected Service Detail Box */}
-              <div className="lv-selected-service">
+              <details className="lv-selected-service">
+                <summary>Service details</summary>
                 <div className="lv-selected-head">
                   <strong>{selectedService.title}</strong>
                   <span>{selectedService.subtitle}</span>
@@ -820,7 +761,7 @@ export default function HomePage() {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </details>
 
               {/* Market Best Price Challenge Badge matching Mockup 05 */}
               <button
@@ -892,13 +833,8 @@ export default function HomePage() {
                 the World.
               </h2>
               <p className="lv-lead">
-                <strong>Nahid Alom</strong>, Founder &amp; Director — Atherious Labs. Bangladesh-born AI and product research lab uniting deep engineering with global craft.
+                <strong>Nahid Alom</strong>, Founder &amp; CEO — Atherious Labs. A Bangladesh-born AI and product research lab.
               </p>
-
-              <div className="lv-signature-row">
-                <span className="lv-artist-sig">The Artist</span>
-                <span className="lv-sig-meta">Nahid Alom · Founder &amp; CEO</span>
-              </div>
 
               <dl className="lv-specs">
                 <div>
@@ -917,8 +853,25 @@ export default function HomePage() {
                 </div>
               </dl>
 
-              {/* Inline Editorial Contact & Investment Form */}
-              <div id="contact" className="lv-contact-panel">
+              <div className="lv-cta-group">
+                <button type="button" className="lv-pill-cta" onClick={() => scrollToSection("contact")}>
+                  START A PROJECT <ArrowRight size={14} />
+                </button>
+              </div>
+            </div>
+            <div className="lv-visual lv-founder-visual lv-reveal">
+              <StudioObjects />
+              <img
+                src="/cinematic/nahid-alom.webp"
+                className="lv-art lv-founder-photo lv-parallax-med"
+                alt="Nahid Alom, Founder and CEO of Atherious Labs, during a press interview"
+                loading="lazy"
+              />
+            </div>
+          </div>
+
+          <div className="lv-contact-content">
+            <div id="contact" className="lv-contact-panel">
                 <div className="lv-contact-tabs" role="tablist">
                   <button
                     type="button"
@@ -1002,23 +955,6 @@ export default function HomePage() {
                   )}
                 </form>
               </div>
-            </div>
-
-            {/* Right: EXACT ORIGINAL FOUNDER PHOTOGRAPH (/assets/founder.webp) */}
-            <div className="lv-visual lv-founder-visual lv-reveal">
-              <div className="lv-founder-frame lv-parallax-med">
-                <img
-                  src="/assets/founder.webp"
-                  alt="Nahid Alom — Founder and CEO of Atherious Labs"
-                  className="lv-founder-img"
-                  loading="lazy"
-                />
-                <div className="lv-founder-vignette" aria-hidden="true" />
-                <div className="lv-founder-badge">
-                  <span>FOUNDER &amp; CEO</span>
-                  <strong>Nahid Alom</strong>
-                </div>
-              </div>
 
               <div className="lv-founder-links">
                 <a
@@ -1044,7 +980,6 @@ export default function HomePage() {
                   <span>Email</span>
                 </a>
               </div>
-            </div>
           </div>
 
           {/* Minimal Editorial Footer inside Chapter 06 */}
@@ -1095,7 +1030,7 @@ export default function HomePage() {
           PERSISTENT LENSVERSE BOTTOM CHROME
           (Left: SWIPE TO EXPLORE + Brand Social Icons | Center: 6-Item Glass Dock | Right: ← 01 →)
       ================================================================ */}
-      <div className="lv-bottom-bar">
+      <div className="lv-bottom-bar" inert={introVisible}>
         <div className="lv-bottom-left">
           <div className="lv-swipe-label">
             <span className="lv-swipe-rule" aria-hidden="true" />
@@ -1103,7 +1038,7 @@ export default function HomePage() {
           </div>
           <div className="lv-social-icons" aria-label="Atherious Labs channels">
             <a
-              href="https://www.facebook.com/"
+              href="https://www.facebook.com/share/1eJc8qYrja/"
               target="_blank"
               rel="noreferrer"
               aria-label="Atherious Labs on Facebook"
@@ -1112,7 +1047,7 @@ export default function HomePage() {
               <FacebookBrandIcon size={20} />
             </a>
             <a
-              href="https://wa.me/8801700000000?text=Hello%20Atherious%20Labs"
+              href={whatsappUrl("Hello Atherious Labs")}
               target="_blank"
               rel="noreferrer"
               aria-label="Chat on WhatsApp"
@@ -1144,13 +1079,14 @@ export default function HomePage() {
           {DOCK_ITEMS.map(({ id, label, Icon }, idx) => (
             <button
               key={id}
+              aria-current={activeChapter === idx ? "location" : undefined}
               type="button"
               className={`lv-dock-btn ${activeChapter === idx ? "is-active" : ""}`}
               onClick={() => scrollToSection(id)}
               aria-label={label}
               title={label}
             >
-              <Icon size={16} />
+              {id === "home" ? <img src="/cinematic/atherious-emblem.webp" alt="" /> : <Icon size={16} />}
             </button>
           ))}
         </nav>

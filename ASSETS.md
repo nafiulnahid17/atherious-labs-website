@@ -26,3 +26,20 @@ All generated images requested premium realistic cinematic artwork with no text,
 6. **Founder:** Illustrative editorial portrait inspired by the male portrait in the supplied mockup: South Asian young adult, black turtleneck and tailored dark blazer, profile facing right, warm vertical office lights, dark negative space and realistic restrained lighting. Not a verified portrait of the founder.
 
 7–14. **Supporting portraits:** Each generated individually as a square corporate portrait with one South Asian adult, natural skin, centered chest-up framing, face in upper half, subtle warm office window light and blurred charcoal/beige background. The subjects vary in gender, age, hair, glasses and clothing to match the reference layout. Board subjects use dark business attire; team subjects use navy or charcoal casual professional attire. All are explicitly anonymous illustrative portraits with no text, names, logos or watermarks; appointments remain unannounced.
+
+## Editorial chapter artwork
+
+The current editorial experience uses isolated artwork from the approved chapter
+mockups. The page copy, chapter navigation, pricing wheel and forms are HTML.
+The phone artwork contains the product preview screens, with real inputs and
+buttons over the matching controls.
+
+- The blue emblem is cropped from the original `public/assets/orbit-logo.png`.
+- SunShot, Cherry and LexGlobal object layers were isolated from the approved
+  1536 px mockups at their source resolution. The LexGlobal lighting layer was
+  rendered separately at 3840 × 2160.
+- The Bangladesh outline uses the public-domain Natural Earth 1:10m country
+  geometry. The light accents are decorative.
+- The founder portrait is cropped and mirrored from the published
+  [press-interview photograph](https://ceo.artist.atheriouslabs.com/assets/gallery-press-interview.webp).
+- Instrument Serif and Inter are self-hosted with their licenses in `public/fonts`.

@@ -2,6 +2,7 @@
 
 import { ArrowUpRight, CheckCircle2, Mail, ShieldCheck, Sparkles, X } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
+import { CONTACT_EMAIL, whatsappUrl } from "../contact";
 import { WhatsAppBrandIcon } from "./SocialIcons";
 
 export type QuoteMode = "project" | "challenge" | "investment";
@@ -38,7 +39,7 @@ export default function QuoteModal({
   useEffect(() => {
     if (open) {
       setMode(initialMode);
-      if (initialService) setService(initialService);
+      setService(initialService ?? SERVICE_OPTIONS[0]);
       setSubmitted(false);
     }
   }, [open, initialMode, initialService]);
@@ -88,14 +89,12 @@ export default function QuoteModal({
     setSummaryText(body);
     setSubmitted(true);
 
-    window.location.href = `mailto:contact@atheriouslabs.com?subject=${encodeURIComponent(
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
       subject
     )}&body=${encodeURIComponent(body)}`;
   }
 
-  const whatsappHref = `https://wa.me/8801700000000?text=${encodeURIComponent(
-    summaryText || `Hello Atherious Labs! I would like to discuss ${service}.`
-  )}`;
+  const whatsappHref = whatsappUrl(summaryText || `Hello Atherious Labs! I would like to discuss ${service}.`);
 
   return (
     <div className="al-modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Atherious Labs Project Quotation">
@@ -177,7 +176,7 @@ export default function QuoteModal({
                 <span>Send via WhatsApp</span>
               </a>
               <a
-                href={`mailto:contact@atheriouslabs.com?subject=${encodeURIComponent("Atherious Labs Inquiry")}&body=${encodeURIComponent(summaryText)}`}
+                href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Atherious Labs Inquiry")}&body=${encodeURIComponent(summaryText)}`}
                 className="al-pill-btn al-pill-violet"
               >
                 <Mail size={16} />
@@ -228,6 +227,7 @@ export default function QuoteModal({
                 value={service}
                 onChange={(e) => setService(e.target.value)}
               >
+                {initialService && !SERVICE_OPTIONS.includes(initialService) && <option value={initialService}>{initialService}</option>}
                 {SERVICE_OPTIONS.map((opt) => (
                   <option key={opt} value={opt}>
                     {opt}

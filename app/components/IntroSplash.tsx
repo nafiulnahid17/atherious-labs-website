@@ -1,7 +1,7 @@
 "use client";
 
 import gsap from "gsap";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 interface IntroSplashProps {
   visible: boolean;
@@ -27,11 +27,11 @@ export default function IntroSplash({ visible, onComplete }: IntroSplashProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const completedRef = useRef(false);
 
-  const finish = () => {
+  const finish = useCallback(() => {
     if (completedRef.current) return;
     completedRef.current = true;
     onComplete();
-  };
+  }, [onComplete]);
 
   useEffect(() => {
     if (!visible) {
@@ -43,6 +43,12 @@ export default function IntroSplash({ visible, onComplete }: IntroSplashProps) {
     const root = rootRef.current;
     if (!root) return;
 
+    root.querySelector("button")?.focus({ preventScroll: true });
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") finish();
+    };
+    window.addEventListener("keydown", onKey);
+    const closeDeadline = window.setTimeout(finish, 9650);
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         onComplete: finish,
@@ -163,14 +169,17 @@ export default function IntroSplash({ visible, onComplete }: IntroSplashProps) {
       );
     }, rootRef);
 
-    return () => ctx.revert();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible]);
+    return () => {
+      window.clearTimeout(closeDeadline);
+      window.removeEventListener("keydown", onKey);
+      ctx.revert();
+    };
+  }, [visible, finish]);
 
   if (!visible) return null;
 
   return (
-    <div ref={rootRef} className="lv-intro" role="dialog" aria-label="Atherious Labs cinematic introduction">
+    <div ref={rootRef} className="lv-intro" role="dialog" aria-label="Atherious Labs cinematic introduction" aria-modal="true">
       <div className="lv-intro-bg" aria-hidden="true" />
       <div className="intro-watermark" aria-hidden="true">
         ATHERIOUS
@@ -178,18 +187,20 @@ export default function IntroSplash({ visible, onComplete }: IntroSplashProps) {
 
       <div className="lv-intro-stage" aria-hidden="true">
         {FRAGMENTS.map((frag, idx) => (
-          <span
+          <img
             key={idx}
             className="intro-frag"
-            style={{ width: `${frag.w}px`, height: `${frag.h}px` }}
+            src={idx % 3 === 0 ? "/cinematic/metal-ring.webp" : "/cinematic/prism.webp"}
+            alt=""
+            style={{ width: `${frag.w * 1.5}px` }}
           />
         ))}
 
-        <div className="intro-orbit-ring" />
+        <img className="intro-orbit-ring" src="/cinematic/metal-ring.webp" alt="" />
 
         <div className="intro-logo-wrap">
           <img
-            src="/cinematic/logo-a-3d.png"
+            src="/cinematic/atherious-emblem.webp"
             alt="Atherious Labs Orbital Emblem"
             className="intro-logo-img"
           />
