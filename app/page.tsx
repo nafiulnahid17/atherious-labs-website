@@ -7,6 +7,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Compass,
   Github,
   Image as ImageIcon,
@@ -54,6 +56,31 @@ const DOCK_ITEMS = [
   { id: "solutions", label: "05 Services & Pricing", Icon: Layers },
   { id: "about", label: "06 About & Contact", Icon: User },
 ];
+
+function ChapterIndex({
+  index,
+  onNavigate,
+}: {
+  index: number;
+  onNavigate: (id: string) => void;
+}) {
+  const last = CHAPTER_IDS.length;
+  const previous = (index + last - 1) % last;
+  const next = (index + 1) % last;
+
+  return (
+    <nav className="lv-index" aria-label="Chapter navigation">
+      <button type="button" onClick={() => onNavigate(CHAPTER_IDS[previous])} aria-label="Previous chapter">
+        <ChevronLeft aria-hidden="true" />
+      </button>
+      <strong>{String(index + 1).padStart(2, "0")}</strong>
+      <span>/ {String(last).padStart(2, "0")}</span>
+      <button type="button" onClick={() => onNavigate(CHAPTER_IDS[next])} aria-label="Next chapter">
+        <ChevronRight aria-hidden="true" />
+      </button>
+    </nav>
+  );
+}
 
 const SUNSHOT_MODES: Record<string, { label: string }> = {
   create: {
@@ -409,10 +436,7 @@ export default function HomePage() {
           <div className="lv-stage-grid lv-hero-grid">
             {/* Left Editorial Rail */}
             <div className="lv-rail">
-              <div className="lv-index">
-                <strong>01</strong>
-                <span>/ 06</span>
-              </div>
+              <ChapterIndex index={0} onNavigate={scrollToSection} />
               <p className="lv-kicker">BANGLADESH AI RESEARCH LAB</p>
               <h1 id="hero-headline" className="lv-headline">
                 Engineering
@@ -480,10 +504,7 @@ export default function HomePage() {
 
           <div className="lv-stage-grid lv-product-grid">
             <div className="lv-rail lv-reveal">
-              <div className="lv-index">
-                <strong>02</strong>
-                <span>/ 06</span>
-              </div>
+              <ChapterIndex index={1} onNavigate={scrollToSection} />
               <p className="lv-kicker">MULTIMODAL INTELLIGENCE</p>
               <h2 id="sunshot-headline" className="lv-headline">
                 Beyond
@@ -562,10 +583,7 @@ export default function HomePage() {
 
           <div className="lv-stage-grid lv-product-grid">
             <div className="lv-rail lv-reveal">
-              <div className="lv-index">
-                <strong>03</strong>
-                <span>/ 06</span>
-              </div>
+              <ChapterIndex index={2} onNavigate={scrollToSection} />
               <p className="lv-kicker">LEGAL INTELLIGENCE</p>
               <h2 id="lexglobal-headline" className="lv-headline">
                 Justice Meets
@@ -626,10 +644,7 @@ export default function HomePage() {
 
           <div className="lv-stage-grid lv-product-grid">
             <div className="lv-rail lv-reveal">
-              <div className="lv-index">
-                <strong>04</strong>
-                <span>/ 06</span>
-              </div>
+              <ChapterIndex index={3} onNavigate={scrollToSection} />
               <p className="lv-kicker">VOICE INTELLIGENCE</p>
               <h2 id="cherry-headline" className="lv-headline">
                 Your Voice.
@@ -695,10 +710,7 @@ export default function HomePage() {
 
           <div className="lv-stage-grid lv-solutions-grid">
             <div className="lv-rail lv-reveal">
-              <div className="lv-index">
-                <strong>05</strong>
-                <span>/ 06</span>
-              </div>
+              <ChapterIndex index={4} onNavigate={scrollToSection} />
               <p className="lv-kicker">SERVICES &amp; PRICING</p>
               <h2 id="solutions-headline" className="lv-headline">
                 Engineered
@@ -822,18 +834,17 @@ export default function HomePage() {
           <div className="lv-stage-grid lv-about-grid">
             {/* Left Editorial Bio + Direct Contact Console */}
             <div className="lv-rail lv-about-rail lv-reveal">
-              <div className="lv-index">
-                <strong>06</strong>
-                <span>/ 06</span>
-              </div>
+              <ChapterIndex index={5} onNavigate={scrollToSection} />
               <p className="lv-kicker">LEADERSHIP &amp; CONTACT</p>
               <h2 id="about-headline" className="lv-headline">
                 Built for
                 <br />
                 the World.
               </h2>
-              <p className="lv-lead">
-                <strong>Nahid Alom</strong>, Founder &amp; CEO — Atherious Labs. A Bangladesh-born AI and product research lab.
+              <p className="lv-lead lv-founder-title">
+                <strong>MD.NAHID (THE ARTIST)</strong>
+                <span>FOUNDER &amp; CEO</span>
+                <span>ATHERIOUS LABS</span>
               </p>
 
               <dl className="lv-specs">
@@ -862,9 +873,9 @@ export default function HomePage() {
             <div className="lv-visual lv-founder-visual lv-reveal">
               <StudioObjects />
               <img
-                src="/cinematic/nahid-alom.webp"
+                src="/cinematic/nahid-artist-awards.webp"
                 className="lv-art lv-founder-photo lv-parallax-med"
-                alt="Nahid Alom, Founder and CEO of Atherious Labs, during a press interview"
+                alt="Md. Nahid (The Artist), Founder and CEO of Atherious Labs, at the Bangladesh Achievers Award and Leadership Summit Dhaka"
                 loading="lazy"
               />
             </div>

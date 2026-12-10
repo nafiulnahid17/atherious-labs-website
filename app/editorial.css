@@ -623,16 +623,37 @@ html:has(.lv-intro) { overflow: hidden; }
 .lv-brand { letter-spacing: .023em; }
 
 .lv-founder-photo {
-  mask-image: linear-gradient(90deg, transparent, black 9%);
   z-index: 2;
-  bottom: -7%;
-  right: -3%;
-  height: min(112%, 83vh);
-  width: auto;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  max-width: 1160px;
+  height: 88%;
   object-fit: contain;
-  object-position: right bottom;
-  filter: saturate(.82) contrast(1.015) drop-shadow(-12px 11px 26px #11181a50);
+  object-position: center;
+  filter: drop-shadow(0 14px 23px #10171955);
 }
+
+.lv-founder-title {
+  display: flex;
+  flex-direction: column;
+  gap: .12em;
+}
+
+.lv-index button {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: max(44px, 4vh);
+  height: max(44px, 4vh);
+  color: var(--ink);
+  border: 1px solid #ffffff3d;
+  border-radius: 50%;
+}
+
+.lv-index button svg { width: 53%; height: 53%; }
+.lv-index button:hover, .lv-index button:focus-visible { border-color: #fff; background: #ffffff20; }
+.lv-index button:focus-visible { outline: 2px solid #fff5db; outline-offset: 3px; }
 
 @media (min-width: 961px) {
   .lv-chapter-01 .lv-watermark { scale: 1.08 1; }
@@ -641,7 +662,9 @@ html:has(.lv-intro) { overflow: hidden; }
 
 @media (max-width: 960px) {
   .lv-founder-visual { height: clamp(215px, 31svh, 480px); }
-  .lv-founder-photo { right: 0; bottom: -5%; height: 108%; }
+  .lv-founder-photo { height: 100%; }
+  .lv-about-rail .lv-cta-group { order: 1; }
+  .lv-about-rail .lv-specs { order: 2; }
 }
 
 .lv-lex-light {
