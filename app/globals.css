@@ -420,6 +420,7 @@ img {
 
 /* 06: Sophisticated Platinum & Muted Sage-Green Editorial */
 .lv-chapter-06 {
+  padding-bottom: clamp(7.25rem, 11vh, 9rem);
   background:
     radial-gradient(ellipse 58% 60% at 72% 36%, rgba(154, 179, 168, 0.36) 0%, rgba(65, 84, 79, 0.28) 44%, transparent 74%),
     linear-gradient(145deg, #111719 0%, #1b2426 52%, #0e1315 100%);
@@ -1949,16 +1950,23 @@ img {
 
   .lv-chapter {
     min-height: auto;
-    padding: 5.25rem 1.35rem 6.25rem;
+    padding: 4.75rem 1.35rem 8.5rem;
   }
 
   .lv-chapter-01 {
     min-height: 100svh;
-    justify-content: center;
+    justify-content: flex-start;
+    padding-top: 4.5rem;
+    padding-bottom: 8.5rem;
+  }
+
+  .lv-chapter-01 .lv-specs,
+  .lv-chapter-01 .lv-lead {
+    display: none;
   }
 
   .lv-watermark {
-    top: 22%;
+    top: 20%;
     font-size: clamp(3.6rem, 19vw, 6.2rem);
     opacity: 0.15;
   }
@@ -1967,19 +1975,20 @@ img {
   .lv-solutions-grid,
   .lv-about-grid {
     grid-template-columns: 1fr;
-    gap: 1.75rem;
+    gap: 1.25rem;
   }
 
   /* Match Mockup 07: Center 3D emblem/visual ABOVE centered editorial copy */
   .lv-hero-grid .lv-visual,
   .lv-product-grid .lv-visual {
     order: -1;
-    min-height: 250px;
+    min-height: 200px;
   }
 
   .lv-hero-grid .lv-rail {
     align-items: center;
     text-align: center;
+    gap: 0.7rem;
   }
 
   .lv-hero-grid .lv-specs {
@@ -1988,10 +1997,11 @@ img {
 
   .lv-hero-grid .lv-cta-group {
     justify-content: center;
+    margin-top: 0.35rem;
   }
 
   .lv-emblem-float {
-    width: min(68vw, 250px);
+    width: min(56vw, 210px);
   }
 
   .lv-headline {
