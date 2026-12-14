@@ -37,6 +37,9 @@ import {
   WhatsAppBrandIcon,
 } from "./components/SocialIcons";
 
+// Temporarily disable the cinematic opening and replay controls.
+const HERO_INTRO_ENABLED = false;
+
 const CHAPTER_THEMES: ChapterTheme[] = [
   "sapphire",
   "amber",
@@ -187,7 +190,7 @@ function StudioObjects() {
 
 export default function HomePage() {
   const mainRef = useRef<HTMLDivElement>(null);
-  const [introVisible, setIntroVisible] = useState(true);
+  const [introVisible, setIntroVisible] = useState<boolean>(HERO_INTRO_ENABLED);
   const [activeChapter, setActiveChapter] = useState(0);
   const [currency, setCurrency] = useState<CurrencyCode>("BDT");
   const [selectedServiceIdx, setSelectedServiceIdx] = useState(3);
@@ -467,14 +470,16 @@ export default function HomePage() {
                   <span>EXPLORE UNIVERSE</span>
                   <ArrowRight size={14} />
                 </button>
-                <button
-                  type="button"
-                  className="lv-pill-cta lv-pill-subtle"
-                  onClick={() => setIntroVisible(true)}
-                >
-                  <Play size={12} fill="currentColor" />
-                  <span>REPLAY INTRO</span>
-                </button>
+                {HERO_INTRO_ENABLED && (
+                  <button
+                    type="button"
+                    className="lv-pill-cta lv-pill-subtle"
+                    onClick={() => setIntroVisible(true)}
+                  >
+                    <Play size={12} fill="currentColor" />
+                    <span>REPLAY INTRO</span>
+                  </button>
+                )}
               </div>
             </div>
 
