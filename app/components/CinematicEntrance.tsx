@@ -1,5 +1,5 @@
 /*
- * Atherious Labs — cinematic first-visit entrance.
+ * Atherious Labs — cinematic homepage entrance.
  *
  * A self-contained fullscreen layer that sits above the existing website.
  * It is deliberately framework-independent: the markup is static HTML and the
@@ -11,12 +11,11 @@
  */
 
 export const ENTRANCE_VERSION = "v1";
-const STORAGE_KEY = `atherious:entrance:${ENTRANCE_VERSION}`;
 const MEDIA_BASE = `/media/entrance/${ENTRANCE_VERSION}/`;
 const STATIC_BASE = `/intro/${ENTRANCE_VERSION}/`;
 
 /**
- * Runs in <head> before first paint. Decides whether this visit should see the
+ * Runs in <head> before first paint. Decides whether this page load should see the
  * entrance and marks <html data-entrance="play"> so CSS can cover the page.
  */
 const BOOT_SCRIPT = `(function(){try{
@@ -25,9 +24,6 @@ if(q.get("skipIntro")==="1"||i==="0"||i==="skip")return;
 var force=i==="replay"||i==="1";
 var p=l.pathname;if(p!=="/"&&p!=="")return;
 if(!force){
-if(l.hash)return;
-if(localStorage.getItem(${JSON.stringify(STORAGE_KEY)}))return;
-if(sessionStorage.getItem(${JSON.stringify(STORAGE_KEY + ":session")}))return;
 if(/bot|crawler|spider|slurp|lighthouse|headlesschrome|facebookexternalhit|embedly|preview/i.test(navigator.userAgent))return;
 if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 }
@@ -65,17 +61,16 @@ const MARKUP = `
 /**
  * Runs in <body> immediately after the layer markup is parsed. Chooses the right
  * rendition, starts playback, handles skip / fallback / transition, and
- * remembers completion in localStorage.
+ * cleans up the entrance layer after it exits.
  */
 const CONTROLLER_SCRIPT = `(function(){
-var d=document.documentElement,w=window,KEY=${JSON.stringify(STORAGE_KEY)},SKEY=KEY+":session";
+var d=document.documentElement,w=window;
 var MEDIA=${JSON.stringify(MEDIA_BASE)},STATIC=${JSON.stringify(STATIC_BASE)};
 var layer=document.getElementById("ae-layer");if(!layer)return;
 var veil=document.querySelector(".ae-veil"),video=layer.querySelector(".ae-video"),still=layer.querySelector(".ae-still"),skip=layer.querySelector("[data-ae-skip]"),label=layer.querySelector(".ae-skip-label"),sr=layer.querySelector(".ae-sr");
 var LEAVE_MS=1320,state="idle",timers=[],raf=0,stallTimer=0,prevFocus=null;
 function t(fn,ms){var id=setTimeout(fn,ms);timers.push(id);return id}
 function clear(){for(var i=0;i<timers.length;i++)clearTimeout(timers[i]);timers=[];if(raf)cancelAnimationFrame(raf);raf=0;clearTimeout(stallTimer)}
-function store(s){try{localStorage.setItem(KEY,JSON.stringify({status:s,at:new Date().toISOString()}))}catch(e){}}
 function isApple(){var u=navigator.userAgent;return /iP(hone|ad|od)/.test(u)||(/Macintosh/.test(u)&&/Safari\\//.test(u)&&!/(Chrome|Chromium|CriOS|Edg|Firefox|FxiOS|OPR)\\//.test(u))}
 function pick(){
   var vw=w.innerWidth||1280,vh=w.innerHeight||720,portrait=vw/vh<0.75;
@@ -108,7 +103,7 @@ function showStill(reason){
 }
 function finish(status){
   if(state==="leaving"||state==="idle")return;
-  state="leaving";clear();store(status);
+  state="leaving";clear();
   layer.style.setProperty("--ae-p","1");
   d.setAttribute("data-entrance","leaving");
   t(function(){
@@ -130,7 +125,6 @@ function start(isReplay){
   var m=pick();
   state="loading";
   prevFocus=isReplay?document.activeElement:null;
-  try{sessionStorage.setItem(SKEY,"1")}catch(e){}
   layer.classList.remove("is-fallback");layer.style.setProperty("--ae-p","0");
   label.textContent="Skip intro";skip.setAttribute("aria-label","Skip the cinematic intro");
   sr.textContent="";
