@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./editorial.css";
+import "./entrance.css";
+import CinematicEntrance, { EntranceBoot } from "./components/CinematicEntrance";
 
 export const viewport: Viewport = {
   themeColor: "#071022",
@@ -74,11 +76,13 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <EntranceBoot />
         <link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>
+        <CinematicEntrance />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

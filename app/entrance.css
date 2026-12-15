@@ -1,0 +1,312 @@
+/* ==========================================================================
+   ATHERIOUS LABS — CINEMATIC ENTRANCE LAYER
+   A separate fullscreen layer above the website. Hidden unless
+   <html data-entrance> is set by the boot script, so returning visitors and
+   no-JS visitors never see or download it.
+   ========================================================================== */
+
+:root {
+  --ae-cyan: #0ad3fc;
+  --ae-sky: #069ffb;
+  --ae-azure: #0560f5;
+  --ae-royal: #012ef3;
+  --ae-navy: #081d5d;
+  --ae-pearl: #eef3fb;
+  --ae-ease: cubic-bezier(0.76, 0, 0.24, 1);
+  --ae-leave: 1320ms;
+}
+
+.ae-layer,
+.ae-veil {
+  display: none;
+}
+
+html[data-entrance] {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html[data-entrance] .ae-layer,
+html[data-entrance] .ae-veil {
+  display: block;
+}
+
+/* Dims the homepage while it waits underneath, then lifts as the curtain rises. */
+.ae-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482990;
+  background: radial-gradient(120% 90% at 50% 110%, rgba(5, 96, 245, 0.16), transparent 60%),
+    rgba(3, 7, 18, 0.72);
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity var(--ae-leave) var(--ae-ease);
+}
+
+.ae-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  background: radial-gradient(120% 120% at 50% 42%, #f8fbff 0%, var(--ae-pearl) 46%, #d9e5f6 100%);
+  transform: translate3d(0, 0, 0);
+  transition: transform 1100ms var(--ae-ease);
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform;
+}
+
+.ae-stage {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(0, 0, 0) scale(1);
+  transform-origin: 50% 100%;
+  transition: transform var(--ae-leave) var(--ae-ease);
+  will-change: transform;
+}
+
+.ae-video,
+.ae-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  display: block;
+  background: transparent;
+}
+
+.ae-still {
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+.ae-grade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(130% 100% at 50% 50%, transparent 62%, rgba(8, 29, 93, 0.1) 100%);
+}
+
+/* Luminous brand edge that travels with the rising curtain. */
+.ae-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--ae-cyan) 18%, var(--ae-azure) 50%, var(--ae-royal) 82%, transparent);
+  box-shadow: 0 0 18px 2px rgba(10, 211, 252, 0.55), 0 0 60px 8px rgba(1, 46, 243, 0.35);
+  opacity: 0;
+  transition: opacity 500ms ease;
+  pointer-events: none;
+}
+
+/* Skip / Enter control */
+.ae-skip {
+  position: absolute;
+  right: max(1.5rem, calc(env(safe-area-inset-right) + 1rem));
+  bottom: max(1.75rem, calc(env(safe-area-inset-bottom) + 1.25rem));
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.4rem 0.4rem 0.4rem 1.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 999px;
+  background: rgba(8, 18, 45, 0.56);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  color: #fff;
+  font: 500 0.68rem/1 var(--font-sans, "Inter", system-ui, sans-serif);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 12px 40px rgba(8, 29, 93, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  opacity: 0;
+  animation: ae-fade-up 700ms 300ms var(--ae-ease) forwards;
+  transition: background 250ms ease, border-color 250ms ease, transform 250ms ease;
+}
+
+.ae-skip:hover {
+  background: rgba(8, 18, 45, 0.74);
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+.ae-skip:active {
+  transform: scale(0.97);
+}
+
+.ae-skip:focus-visible {
+  outline: 2px solid var(--ae-cyan);
+  outline-offset: 3px;
+}
+
+.ae-skip-ring {
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  transform: rotate(-90deg);
+}
+
+.ae-ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 1.5;
+}
+
+.ae-ring-fill {
+  fill: none;
+  stroke: url(#ae-ring-grad);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--ae-p, 0) * 100);
+}
+
+.ae-ring-icon {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: rotate(90deg);
+  transform-origin: 18px 18px;
+}
+
+.ae-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(8, 29, 93, 0.08);
+  pointer-events: none;
+}
+
+.ae-progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--ae-cyan), var(--ae-azure) 55%, var(--ae-royal));
+  transform-origin: 0 50%;
+  transform: scaleX(var(--ae-p, 0));
+}
+
+.ae-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Fallback still (autoplay blocked, slow network, or playback error) */
+.ae-layer.is-fallback .ae-video {
+  opacity: 0;
+}
+
+.ae-layer.is-fallback .ae-still {
+  opacity: 1;
+  animation: ae-settle 3.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Replay: the curtain drops in from above before playback. */
+html[data-entrance="replay"] .ae-layer {
+  transform: translate3d(0, -100%, 0);
+  transition: none;
+}
+
+/* Exit: the whole layer rises while its contents lag behind for depth. */
+html[data-entrance="leaving"] .ae-layer {
+  transform: translate3d(0, -100%, 0);
+  transition: transform var(--ae-leave) var(--ae-ease);
+  pointer-events: none;
+}
+
+html[data-entrance="leaving"] .ae-stage {
+  transform: translate3d(0, 36%, 0) scale(1.06);
+}
+
+html[data-entrance="leaving"] .ae-veil {
+  opacity: 0;
+}
+
+html[data-entrance="leaving"] .ae-edge {
+  opacity: 1;
+}
+
+html[data-entrance="leaving"] .ae-skip,
+html[data-entrance="leaving"] .ae-progress {
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+@keyframes ae-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ae-settle {
+  from {
+    transform: scale(1.05);
+    filter: blur(6px);
+  }
+  to {
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .ae-skip {
+    right: 50%;
+    transform: translateX(50%);
+    animation-name: ae-fade-up-center;
+  }
+
+  .ae-skip:active {
+    transform: translateX(50%) scale(0.97);
+  }
+}
+
+@keyframes ae-fade-up-center {
+  from {
+    opacity: 0;
+    transform: translate3d(50%, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(50%, 0, 0);
+  }
+}
+
+/* Visitors who ask for less motion only see the entrance on an explicit replay,
+   and it leaves with a short crossfade instead of a slide. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-entrance="leaving"] .ae-layer {
+    transform: none;
+    opacity: 0;
+    transition: opacity 400ms ease;
+  }
+
+  html[data-entrance="leaving"] .ae-stage {
+    transform: none;
+  }
+
+  html[data-entrance="replay"] .ae-layer {
+    transform: none;
+  }
+
+  .ae-layer.is-fallback .ae-still {
+    animation: none;
+  }
+}

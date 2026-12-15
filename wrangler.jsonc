@@ -8,6 +8,12 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  "r2_buckets": [
+    {
+      "binding": "ENTRANCE_MEDIA",
+      "bucket_name": "atherious-entrance-media"
+    }
+  ],
   "observability": {
     "enabled": true
   }
