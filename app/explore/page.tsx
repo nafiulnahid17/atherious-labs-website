@@ -612,7 +612,7 @@ export default function HomePage() {
 
               <div className="lv-cta-group">
                 <a
-                  href="https://lexglobalbd.live/"
+                  href="/products/lexglobal-bd/"
                   target="_blank"
                   rel="noreferrer"
                   className="lv-pill-cta"
@@ -1005,7 +1005,7 @@ export default function HomePage() {
                 <strong>ATHERIOUS LABS</strong> — Ideas. Intelligence. Infrastructure.
               </div>
               <div className="lv-footer-links">
-                <a href="https://lexglobalbd.live/" target="_blank" rel="noreferrer">
+                <a href="/products/lexglobal-bd/" target="_blank" rel="noreferrer">
                   LexGlobal BD
                 </a>
                 <a href="https://vexora.atheriouslabs.com/" target="_blank" rel="noreferrer">
@@ -1054,7 +1054,7 @@ export default function HomePage() {
           </div>
           <div className="lv-social-icons" aria-label="Atherious Labs channels">
             <a
-              href="https://www.facebook.com/share/1eJc8qYrja/"
+              href="https://www.facebook.com/atheriouslabs"
               target="_blank"
               rel="noreferrer"
               aria-label="Atherious Labs on Facebook"

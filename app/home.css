@@ -793,3 +793,10 @@
   .home-scene__video { display: none; }
   .home-cta, .home-dock__item, .home-icon-button { transition-duration: 0.01ms; }
 }
+
+.home-menu[hidden]{display:none}
+.home-menu,.home-search__results{max-height:70svh;overflow:auto}
+.lab-footer{background:#071022;padding:38px 6vw 150px;color:#f5faff;font:500 .96rem/1.6 Inter,system-ui,sans-serif}
+.lab-footer nav{display:flex;justify-content:center;flex-wrap:wrap;gap:18px 34px}
+.lab-footer a:hover{color:#69e3ff;text-decoration:underline}
+@media(max-width:680px){.lab-footer nav{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:.85rem}}
