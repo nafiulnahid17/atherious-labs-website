@@ -3,7 +3,7 @@ import { pages, label } from "./directory";
 
 export const origin = "https://atheriouslabs.com";
 const brand = "Atherious Labs";
-const logo = origin + "/favicon-512.png";
+const logo = origin + "/atherious-social-white.jpg";
 const email = "contact@atheriouslabs.com";
 const org = {"@id":origin+"/#organization"};
 const site = {"@id":origin+"/#website"};
@@ -15,7 +15,7 @@ export function metadataFor(path:string):Metadata {
   const description=path==="explore" ? "Experience the Atherious Labs showcase, compare service pricing and send a project inquiry directly to our team." :
     path ? pages[path].description : "Atherious Labs is a Bangladesh-born AI technology company building intelligent products, AI agents, automation solutions, software and next-generation digital platforms.";
   return {title,description,alternates:{canonical:url},
-    openGraph:{type:"website",siteName:brand,title,description,url,images:[{url:logo,width:512,height:512,alt:brand+" logo"}]},
+    openGraph:{type:"website",siteName:brand,title,description,url,images:[{url:logo,width:1200,height:1200,type:"image/jpeg",alt:brand+" logo"}]},
     twitter:{card:"summary",title,description,images:[logo]}};
 }
 export function Schema({path}:{path:string}){
