@@ -1,91 +1,785 @@
 "use client";
-
-import { useEffect, useRef, useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import "./home.css";
-
+const email = "contact@atheriouslabs.com";
+const mail = (subject: string) =>
+  "mailto:" + email + "?subject=" + encodeURIComponent(subject);
+const article =
+  "https://www.dhakatribune.com/business/425851/iqramlemagne-to-attend-leadership-summit-dhaka";
 const projects = [
-  ["SunShot AI", "sunshot", "/products/sunshot-ai/"],
-  ["LexGlobal BD", "lexglobal", "/products/lexglobal-bd/"],
-  ["ReVector AI", "revector", "mailto:contact@atheriouslabs.com?subject=ReVector%20AI%20inquiry"],
+  [
+    "LexGlobal BD",
+    "lex",
+    "/cinematic/lexglobal-seal.webp",
+    "lexglobal-bd",
+    "Legal intelligence for Bangladesh",
+    "বাংলাদেশের জন্য আইনি সহায়তা",
+    "Temporarily unavailable",
+    "সাময়িকভাবে বন্ধ",
+    "/explore/#lexglobal",
+    "justice-ensemble",
+  ],
+  [
+    "SunShot AI",
+    "sun",
+    "/cinematic/sunshot-emblem.webp",
+    "sunshot-ai",
+    "One workspace. Multiple AI capabilities.",
+    "লেখা, কোড ও ছবি এক জায়গায়",
+    "Website online",
+    "ওয়েবসাইট চালু",
+    "https://sunshot.atheriouslabs.com/",
+    "sunshot-device",
+  ],
+  [
+    "Cherry",
+    "voice",
+    "/cinematic/cherry-orb.webp",
+    "cherry",
+    "Intelligence that listens",
+    "কণ্ঠের নির্দেশে দৈনন্দিন কাজ",
+    "In development",
+    "নির্মাণাধীন",
+    "/explore/#cherry",
+    "cherry-device",
+  ],
+  [
+    "Vexora AI",
+    "vex",
+    "/home/vex.svg",
+    "vexora",
+    "Automation for Adobe Illustrator",
+    "ইলাস্ট্রেটরে ডিজাইনের কাজ স্বয়ংক্রিয় করুন",
+    "Website online",
+    "ওয়েবসাইট চালু",
+    "https://vexora.atheriouslabs.com/",
+    "",
+  ],
 ];
-
+const nav = [
+  ["Home", "হোম", "#home"],
+  ["Services", "সেবা", "/services/"],
+  ["Explore", "এক্সপ্লোর", "/explore/"],
+  ["Research & Innovation", "গবেষণা ও উদ্ভাবন", "#research"],
+  ["Client Success", "ক্লায়েন্ট সাফল্য", "#clients"],
+  ["About Us", "আমাদের সম্পর্কে", "/about/"],
+  ["Our Team", "আমাদের টিম", "#team"],
+  [
+    "Founder's Journey",
+    "প্রতিষ্ঠাতার পথচলা",
+    "https://ceo.artist.atheriouslabs.com/",
+  ],
+  ["Partnerships & Sponsorships", "অংশীদারিত্ব ও স্পনসরশিপ", "#partners"],
+  ["Contact", "যোগাযোগ", "/contact/"],
+];
+const consult = mail("Book a free consultation");
 function Arrow() {
-  return <svg width="1em" height="1em" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-    <path d="M4 16 16 4M5 4h11v11"/>
-  </svg>;
+  return <span aria-hidden="true">↗︎</span>;
 }
-
-export default function HomePage() {
-  const [menu, setMenu] = useState<"mobile" | "company" | null>(null);
-  const header = useRef<HTMLElement>(null);
+export default function Home() {
+  const [bn, setBn] = useState(false),
+    [menu, setMenu] = useState(false),
+    [company, setCompany] = useState(false),
+    [query, setQuery] = useState(""),
+    [index, setIndex] = useState(0),
+    [modal, setModal] = useState(""),
+    [choice, setChoice] = useState(""),
+    [remember, setRemember] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null),
+    head = useRef<HTMLElement>(null),
+    rail = useRef<HTMLDivElement>(null);
+  const t = (en: string, bd: string) => (bn ? bd : en);
   useEffect(() => {
-    if (!menu) return;
-    function outside(e: Event) {
-      if (!header.current?.contains(e.target as Node)) setMenu(null);
+    try {
+      const lang = localStorage.getItem("al-language");
+      setRemember(!!lang);
+      setBn(lang === "bn");
+    } catch {}
+  }, []);
+  useEffect(() => {
+    if (modal) dialog.current?.showModal();
+  }, [modal]);
+  useEffect(() => {
+    function close(e: Event) {
+      if (!head.current?.contains(e.target as Node)) {
+        setMenu(false);
+        setCompany(false);
+      }
     }
     function escape(e: KeyboardEvent) {
       if (e.key === "Escape") {
-        header.current?.querySelector<HTMLButtonElement>('button[aria-expanded=true]')?.focus();
-        setMenu(null);
+        head.current
+          ?.querySelector<HTMLButtonElement>("button[aria-expanded=true]")
+          ?.focus();
+        setMenu(false);
+        setCompany(false);
       }
     }
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("focusin", outside);
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("focusin", close);
     document.addEventListener("keydown", escape);
     return () => {
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("focusin", outside);
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("focusin", close);
       document.removeEventListener("keydown", escape);
     };
-  }, [menu]);
-
-  return <main className="depth">
-    <section className="sea">
-      <picture>
-        <source media="(max-width: 760px) and (orientation: portrait)" srcSet="/home/depth-mobile.webp"/>
-        <img className="ocean-art" src="/home/depth.webp" alt="" fetchPriority="high"/>
-      </picture>
-      <header ref={header} className="sea-head" onClick={e => {
-        if ((e.target as Element).closest("a")) setMenu(null);
-      }}>
-        <a className="sea-brand" href="/"><img width="72" height="56" src="/home/brand.webp" alt=""/>Atherious Labs</a>
-        <button className="sea-toggle" aria-label={menu === "mobile" ? "Close menu" : "Open menu"}
-          aria-controls="sea-nav" aria-expanded={menu === "mobile"}
-          onClick={() => setMenu(menu === "mobile" ? null : "mobile")}>
-          <svg width="26" height="26" viewBox="0 0 26 26" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d={menu === "mobile" ? "M5 5L21 21M21 5L5 21" : "M2 7H24M2 13H24M2 19H24"}/>
-          </svg>
-        </button>
-        <nav id="sea-nav" aria-label="Main" className={menu === "mobile" ? "open" : ""}>
-          <a href="#projects">Projects</a>
-          <a href="/services/">Services</a>
-          <div className="sea-company">
-            <button aria-expanded={menu === "company"} aria-controls="company-links"
-              onClick={() => setMenu(menu === "company" ? null : "company")}>Company <span/></button>
-            <div id="company-links">
-              <a href="/about/">About us</a>
-              <a href="/community/">Community</a>
-              <a href="/partnership/">Partnerships</a>
-              <a href="#replay-intro">Replay intro</a>
+  }, []);
+  function open(type: string, item = "") {
+    setMenu(false);
+    setCompany(false);
+    setQuery("");
+    setChoice(item);
+    setModal(type);
+  }
+  function language(next: boolean, save: boolean) {
+    setBn(next);
+    setRemember(save);
+    try {
+      if (save) localStorage.setItem("al-language", next ? "bn" : "en");
+      else localStorage.removeItem("al-language");
+    } catch {}
+  }
+  const brand = (
+    <a className="sea-brand" href="#home">
+      <img width="72" height="56" src="/home/brand.webp" alt="" />
+      Atherious Labs
+    </a>
+  );
+  const links = nav.map(([en, bd, url], i) => (
+    <a key={en} href={url}>
+      <small>{String(i + 1).padStart(2, "0")}</small>
+      {t(en, bd)}
+    </a>
+  ));
+  const extras = [
+    ["Products", "পণ্য", "#projects"],
+    ["Careers", "ক্যারিয়ার", "/community/"],
+    ["Newsroom", "সংবাদ", "#press"],
+    ["Employee Portal", "কর্মী পোর্টাল", "https://crew.atheriouslabs.com/"],
+    ["Free consultation", "বিনামূল্যে পরামর্শ", consult],
+    ["Join waitlist", "অপেক্ষমাণ তালিকা", "#next"],
+  ];
+  const results = [
+    ...nav,
+    ...extras,
+    ...projects.map((p) => [
+      p[0],
+      p[0],
+      "/products/" + p[3] + "/",
+      p[4] +
+        " " +
+        p[5] +
+        " " +
+        (
+          {
+            lex: "আইন লেক্সগ্লোবাল lawyer legal research drafting",
+            sun: "সানশট writing code images",
+            voice: "চেরি voice assistant ভয়েস",
+            vex: "ভেক্সোরা vector design",
+          } as Record<string, string>
+        )[p[1]],
+    ]),
+    [
+      "Website & app development",
+      "ওয়েবসাইট ও অ্যাপ ডেভেলপমেন্ট",
+      "/services/",
+      "software design build automation",
+    ],
+    ["Contact support", "সহায়তা", "/contact/", "help phone email"],
+  ].filter((row) =>
+    query
+      .toLowerCase()
+      .trim()
+      .split(/\s+/)
+      .every((w) => row.join(" ").toLowerCase().includes(w)),
+  );
+  function slide(dir: number) {
+    const el = rail.current!;
+    el.scrollBy({
+      left:
+        dir * (el.children[1] as HTMLElement).offsetLeft -
+        dir * (el.children[0] as HTMLElement).offsetLeft,
+      behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }
+  const cur = projects.find((p) => p[0] === choice);
+  const action = (p: string[]) => (
+    <div className="actions">
+      <a href={"/products/" + p[3] + "/"}>
+        {t("Explore product", "পণ্য দেখুন")} <Arrow />
+      </a>
+      <a href={p[8]}>
+        {p[8].startsWith("https")
+          ? t("Visit website", "সাইট দেখুন")
+          : t("View showcase", "প্রিভিউ দেখুন")}{" "}
+        <Arrow />
+      </a>
+    </div>
+  );
+  const consent = t(
+    "Opens your email app. Send the request to join. You can unsubscribe by email anytime.",
+    "ইমেইল অ্যাপ খুলবে। যুক্ত হতে অনুরোধ পাঠান। যেকোনো সময় ইমেইলে বাতিল করতে পারেন।",
+  );
+  return (
+    <div className="depth" id="home" lang={bn ? "bn" : "en"}>
+      <main>
+        <section className="sea">
+          <picture>
+            <source
+              media="(max-width:760px) and (orientation:portrait)"
+              srcSet="/home/depth-mobile.webp"
+            />
+            <img
+              className="ocean-art"
+              src="/home/depth.webp"
+              alt=""
+              fetchPriority="high"
+            />
+          </picture>
+          <header
+            className="mast"
+            ref={head}
+            onClick={(e) => {
+              if ((e.target as Element).closest("a")) {
+                setMenu(false);
+                setCompany(false);
+              }
+            }}
+          >
+            {brand}
+            <nav className="primary" aria-label={t("Main", "মূল মেনু")}>
+              {[0, 1, 2, 3, 4].map((i) => (
+                <a key={i} href={nav[i][2]}>
+                  {i === 3 ? t("Research", "গবেষণা") : t(nav[i][0], nav[i][1])}
+                </a>
+              ))}
+              <div className="company">
+                <button
+                  aria-expanded={company}
+                  aria-controls="company-links"
+                  onClick={() => {
+                    setCompany(!company);
+                    setMenu(false);
+                  }}
+                >
+                  {t("Company", "কোম্পানি")} ⌄
+                </button>
+                {company && (
+                  <div id="company-links" className="panel">
+                    {links.slice(5, 8)}
+                  </div>
+                )}
+              </div>
+              <a href="#partners">{t("Partnerships", "অংশীদারিত্ব")}</a>
+              {links[9]}
+            </nav>
+            <div className="tools">
+              <button
+                aria-label={t("Intelligent search", "অনুসন্ধান")}
+                onClick={() => open("search")}
+              >
+                <svg
+                  width="21"
+                  height="21"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <circle cx="10" cy="10" r="7" />
+                  <path d="m15 15 6 6" />
+                </svg>
+              </button>
+              <button
+                onClick={() => language(!bn, remember)}
+                aria-label="English / বাংলা"
+              >
+                {bn ? (
+                  "EN"
+                ) : (
+                  <>
+                    <span className="wide">EN / </span>বাংলা
+                  </>
+                )}
+              </button>
+              <a className="outline" href={consult}>
+                {t("Free consultation", "বিনামূল্যে পরামর্শ")} <Arrow />
+              </a>
+              <button
+                aria-label={t("Menu", "মেনু")}
+                aria-expanded={menu}
+                aria-controls="all-links"
+                onClick={() => {
+                  setCompany(false);
+                  setMenu(!menu);
+                }}
+              >
+                <svg
+                  width="22"
+                  height="22"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path
+                    d={
+                      menu ? "M3 3L19 19M3 19L19 3" : "M1 5H21M1 11H21M1 17H21"
+                    }
+                  />
+                </svg>
+              </button>
+            </div>
+            {menu && (
+              <nav id="all-links" className="panel">
+                {links}
+                <a href={consult}>
+                  {t("Free consultation", "বিনামূল্যে পরামর্শ")} ↗︎
+                </a>
+                <a href="#replay-intro">{t("Replay intro", "ইন্ট্রো দেখুন")}</a>
+              </nav>
+            )}
+            <div className="highlights">
+              {projects.slice(0, 3).map((p) => (
+                <button key={p[0]} onClick={() => open("preview", p[0])}>
+                  <img src={p[2]} alt="" />
+                  {p[0]}
+                </button>
+              ))}
+            </div>
+          </header>
+          <div className="sea-copy">
+            <h1>
+              {t("Intelligence,", "বুদ্ধিমত্তার")}
+              <br />
+              {t("in depth.", "গভীরে।")}
+            </h1>
+            <div className="sea-actions">
+              <a href="#projects">{t("Explore projects", "প্রজেক্ট দেখুন")}</a>
+              <a href="/services/">
+                {t("Services", "সেবা")} <Arrow />
+              </a>
             </div>
           </div>
-          <a href="/contact/">Contact</a>
-          <a className="consult" href="mailto:contact@atheriouslabs.com?subject=Free%20consultation">Free consultation <Arrow/></a>
-        </nav>
-      </header>
-      <div className="sea-copy">
-        <h1>Intelligence,<br/>in depth.</h1>
-        <div className="sea-actions">
-          <a href="#projects">Explore projects</a>
-          <a href="/services/">Services <Arrow/></a>
+        </section>
+        <section id="projects" className="block">
+          <div className="row">
+            <h2>{t("Intelligence in Action.", "কাজে বুদ্ধিমত্তা।")}</h2>
+            <div className="controls">
+              <button
+                aria-label={t("Previous", "আগেরটি")}
+                disabled={index === 0}
+                onClick={() => slide(-1)}
+              >
+                ←
+              </button>
+              <button
+                aria-label={t("Next", "পরবর্তী")}
+                disabled={index === 2}
+                onClick={() => slide(1)}
+              >
+                →
+              </button>
+            </div>
+          </div>
+          <div
+            className="rail"
+            ref={rail}
+            onScroll={(e) => {
+              const r = e.currentTarget;
+              setIndex(
+                r.scrollLeft < 2
+                  ? 0
+                  : r.scrollLeft + r.clientWidth >= r.scrollWidth - 2
+                    ? 2
+                    : 1,
+              );
+            }}
+          >
+            {projects.map((p) => (
+              <article key={p[0]}>
+                <button
+                  className="art"
+                  aria-label={
+                    t("Fullscreen preview", "পূর্ণপর্দায় দেখুন") + " " + p[0]
+                  }
+                  onClick={() => open("preview", p[0])}
+                  onPointerMove={(e) => {
+                    if (
+                      e.pointerType !== "mouse" ||
+                      matchMedia("(prefers-reduced-motion:reduce)").matches
+                    )
+                      return;
+                    const b = e.currentTarget.getBoundingClientRect();
+                    e.currentTarget.style.transform =
+                      "perspective(900px) rotateY(" +
+                      ((e.clientX - b.left) / b.width - 0.5) * 9 +
+                      "deg) rotateX(" +
+                      (0.5 - (e.clientY - b.top) / b.height) * 9 +
+                      "deg)";
+                  }}
+                  onPointerLeave={(e) => (e.currentTarget.style.transform = "")}
+                >
+                  <img
+                    className="poster"
+                    src={"/home/" + p[1] + ".webp"}
+                    alt=""
+                  />
+                  {p[9] && (
+                    <img
+                      className="device"
+                      src={"/cinematic/" + p[9] + ".webp"}
+                      alt=""
+                    />
+                  )}
+                  <span>⛶</span>
+                </button>
+                <div className="identity">
+                  <img src={p[2]} alt="" />
+                  <h3>{p[0]}</h3>
+                </div>
+                <p>{t(p[4], p[5])}</p>
+                <small>{t(p[6], p[7])}</small>
+                {action(p)}
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="block split" id="team">
+          <div>
+            <small>{t("Who we are", "আমরা কারা")}</small>
+            <h2>
+              {t(
+                "Engineering Intelligent Systems for the Future.",
+                "আগামীর জন্য বুদ্ধিমান প্রযুক্তি।",
+              )}
+            </h2>
+          </div>
+          <div>
+            <p>
+              {t(
+                "Atherious Labs is a Bangladesh-founded AI and technology company. Our team builds software, automation systems and digital products for people and businesses around the world. We combine applied research, engineering and creative technology to solve everyday problems, from helping lawyers organize case materials to giving designers more time for creative work.",
+                "বাংলাদেশে প্রতিষ্ঠিত অ্যাথেরিয়াস ল্যাবসের টিম বিশ্বজুড়ে ব্যক্তি ও প্রতিষ্ঠানের জন্য এআই সফটওয়্যার, অটোমেশন সিস্টেম ও ডিজিটাল পণ্য তৈরি করে। আইনি নথি সাজানো থেকে ডিজাইনের পুনরাবৃত্তিমূলক কাজ সহজ করা পর্যন্ত আমরা গবেষণা, প্রকৌশল ও সৃজনশীল প্রযুক্তির সমন্বয়ে কাজ করি।",
+              )}
+            </p>
+            <p>{t("Founder & CEO", "প্রতিষ্ঠাতা ও সিইও")} · Md. Nahid Alom</p>
+            <a href="/about/">
+              {t("Discover Atherious Labs", "আমাদের সম্পর্কে জানুন")} ↗︎
+            </a>
+          </div>
+        </section>
+        <section className="block" id="research">
+          <small>{t("Capabilities", "দক্ষতা")}</small>
+          <h2>{t("Research & Innovation", "গবেষণা ও উদ্ভাবন")}</h2>
+          <div className="cap">
+            {[
+              [
+                "Artificial Intelligence",
+                "কৃত্রিম বুদ্ধিমত্তা",
+                "Legal research and voice interfaces",
+                "আইনি গবেষণা ও কণ্ঠভিত্তিক সেবা",
+                "/products/",
+              ],
+              [
+                "Software Engineering",
+                "সফটওয়্যার প্রকৌশল",
+                "Web, mobile and business systems",
+                "ওয়েব, মোবাইল ও ব্যবসায়িক সিস্টেম",
+                "/services/",
+              ],
+              [
+                "Research & Innovation",
+                "গবেষণা ও উদ্ভাবন",
+                "Joint research and product pilots",
+                "যৌথ গবেষণা ও পরীক্ষামূলক পণ্য",
+                "/partnership/",
+              ],
+              [
+                "Creative Technology",
+                "সৃজনশীল প্রযুক্তি",
+                "Design workflow automation",
+                "ডিজাইনের কাজ স্বয়ংক্রিয়করণ",
+                "/products/vexora/",
+              ],
+            ].map((a, i) => (
+              <a href={a[4]} key={a[0]}>
+                <small>0{i + 1} ↗︎</small>
+                <h3>{t(a[0], a[1])}</h3>
+                <p>{t(a[2], a[3])}</p>
+              </a>
+            ))}
+          </div>
+        </section>
+        <section className="block" id="next">
+          <small>{t("Coming soon", "আসছে")}</small>
+          <h2>{t("What We're Building Next.", "আমাদের পরবর্তী কাজ।")}</h2>
+          <div className="teaser">
+            <div>
+              <div className="identity">
+                <img src="/cinematic/cherry-orb.webp" alt="" />
+                <h3>Cherry</h3>
+              </div>
+              <small>{t("In development", "নির্মাণাধীন")}</small>
+              <p>
+                {t(
+                  "Open apps, place calls and control music with your voice.",
+                  "কণ্ঠের নির্দেশে অ্যাপ খুলুন, কল করুন ও গান নিয়ন্ত্রণ করুন।",
+                )}
+              </p>
+              <div className="actions">
+                {[
+                  ["Join waitlist", "অপেক্ষমাণ তালিকায় যোগ দিন"],
+                  ["Get early access", "আগাম অ্যাক্সেস চাই"],
+                  ["Notify me", "আমাকে জানান"],
+                ].map(([en, bd]) => (
+                  <button key={en} onClick={() => open("join", en)}>
+                    {t(en, bd)} ↗︎
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="clients" className="block split">
+          <div>
+            <small>{t("Client success", "ক্লায়েন্ট সাফল্য")}</small>
+            <h2>{t("What Our Clients Say.", "ক্লায়েন্টদের অভিজ্ঞতা।")}</h2>
+          </div>
+          <div>
+            <p>
+              {t(
+                "Worked with our team? Share your project and what changed for you. We’ll ask for your approval before publishing your story.",
+                "আমাদের সঙ্গে কাজ করেছেন? আপনার অভিজ্ঞতা জানান। প্রকাশের আগে আমরা আপনার অনুমোদন নেব।",
+              )}
+            </p>
+            <a href={mail("My project with Atherious Labs")}>
+              {t("Share your experience", "অভিজ্ঞতা জানান")} ↗︎
+            </a>
+          </div>
+        </section>
+        <section className="block" id="partners">
+          <small>
+            {t("Partnerships & Sponsorships", "অংশীদারিত্ব ও স্পনসরশিপ")}
+          </small>
+          <h2>{t("Building Together.", "একসঙ্গে গড়ি।")}</h2>
+          <a className="event" href={article}>
+            <small>{t("Event partnership", "ইভেন্ট অংশীদারিত্ব")}</small>{" "}
+            Leadership Summit Dhaka 2026 ↗︎
+          </a>
+          <p>
+            {t(
+              "We welcome strategic, technology, corporate, academic, event and media partnerships.",
+              "কৌশলগত, প্রযুক্তি, কর্পোরেট, শিক্ষা, ইভেন্ট ও মিডিয়া অংশীদারিত্বের প্রস্তাব পাঠান।",
+            )}
+          </p>
+          <a href="/partnership/">{t("Become a Partner", "অংশীদার হোন")} ↗︎</a>
+        </section>
+        <section id="press" className="block split">
+          <div>
+            <small>{t("Media recognition", "গণমাধ্যম")}</small>
+            <h2>
+              {t("Atherious Labs in the Media.", "গণমাধ্যমে অ্যাথেরিয়াস ল্যাবস।")}
+            </h2>
+          </div>
+          <a href={article}>
+            <strong>Dhaka Tribune</strong>
+            <p>
+              {t(
+                "Media mention · 26 November 2026",
+                "সংবাদে উল্লেখ · ২৬ নভেম্বর ২০২৬",
+              )}
+            </p>
+            <h3 lang="en">
+              Iqramlemagne to attend Leadership Summit Dhaka 2026 as honorable
+              guest
+            </h3>
+            {t("Read original article", "মূল প্রতিবেদন পড়ুন")} ↗︎
+          </a>
+        </section>
+        <section className="block final">
+          <h2>
+            {t("Let's Build Something Intelligent.", "চলুন একসঙ্গে তৈরি করি।")}
+          </h2>
+          <p>
+            {t(
+              "Have an idea, a business challenge or a vision for the future? Let's turn it into a working intelligent system.",
+              "নতুন ধারণা কিংবা ব্যবসায়িক চ্যালেঞ্জ নিয়ে কথা বলুন। একসঙ্গে তৈরি করি কার্যকর সমাধান।",
+            )}
+          </p>
+          <div className="actions">
+            <a className="outline" href={consult}>
+              {t("Book a Free Consultation", "বিনামূল্যে পরামর্শ নিন")}
+            </a>
+            <a href="/explore/#contact">
+              {t("Start a Project", "প্রজেক্ট শুরু করুন")} ↗︎
+            </a>
+            <a href="/contact/">
+              {t("Talk to Our Team", "টিমের সঙ্গে কথা বলুন")} ↗︎
+            </a>
+          </div>
+        </section>
+      </main>
+      <footer className="block foot">
+        <div>
+          {brand}
+          <p>
+            {t(
+              "AI products and custom software from Bangladesh.",
+              "বাংলাদেশের এআই পণ্য ও কাস্টম সফটওয়্যার।",
+            )}
+          </p>
+          <p>Banani, Dhaka 1213, Bangladesh</p>
+          <a href={mail("")}>{email}</a>
+          <p>
+            <a href="https://www.facebook.com/atheriouslabs">Facebook ↗︎</a>
+          </p>
+          <button onClick={() => open("join", "Newsletter")}>
+            {t("Subscribe to newsletter", "নিউজলেটারে যোগ দিন")} ↗︎
+          </button>
         </div>
-      </div>
-    </section>
-    <section id="projects" aria-label="Featured projects">
-      {projects.map(([name, image, href]) => <a key={name} href={href} aria-label={href.startsWith("mailto:") ? "Email us about ReVector AI" : name}>
-        <div><img src={"/home/"+image+".webp"} alt=""/></div>{name}
-      </a>)}
-    </section>
-    <div className="sea-more"><a href="/products/">All products <Arrow/></a></div>
-  </main>;
+        <nav>{links}</nav>
+        <div>
+          {extras.slice(0, 4).map(([en, bd, url]) => (
+            <a key={en} href={url}>
+              {t(en, bd)}
+            </a>
+          ))}
+          <a href={mail("Media kit request")}>
+            {t("Request media kit", "মিডিয়া কিট চাই")}
+          </a>
+          <a href={mail("Request for privacy policy")}>
+            {t("Request privacy policy", "গোপনীয়তা নীতি চাই")}
+          </a>
+          <a href={mail("Request for terms and conditions")}>
+            {t("Request terms & conditions", "শর্তাবলি চাই")}
+          </a>
+          <a href={mail("Security report")}>{t("Security", "নিরাপত্তা")}</a>
+          <button onClick={() => open("cookies")}>
+            {t("Cookie settings", "কুকি সেটিংস")}
+          </button>
+        </div>
+        <p>© 2026 Atherious Labs</p>
+      </footer>
+      <dialog
+        onKeyDown={(event) => { if (event.key === "Escape") {event.preventDefault(); event.currentTarget.close();} }}
+        ref={dialog}
+        aria-label={t("Atherious Labs details", "বিস্তারিত")}
+        className={modal === "preview" ? "full" : ""}
+        onClose={() => setModal("")}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) dialog.current?.close();
+        }}
+      >
+        <div>
+          <button
+            aria-label={t("Close", "বন্ধ করুন")}
+            className="close"
+            onClick={() => dialog.current?.close()}
+          >
+            ×
+          </button>
+          {modal === "search" && (
+            <>
+              <h3>{t("Intelligent search", "অনুসন্ধান")}</h3>
+              <input
+                type="search"
+                aria-label={t("Search", "খুঁজুন")}
+                ref={(el) => {
+                  if (el && !dialog.current?.open)
+                    requestAnimationFrame(() => el.focus());
+                }}
+                placeholder={t(
+                  "Products, services, people…",
+                  "পণ্য, সেবা, মানুষ…",
+                )}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && results.length) {
+                    dialog.current?.close();
+                    location.href = results[0][2];
+                  }
+                }}
+              />
+              {results.map(([en, bd, url]) => (
+                <a
+                  className="result"
+                  key={en}
+                  href={url}
+                  onClick={() => dialog.current?.close()}
+                >
+                  {t(en, bd)} ↗︎
+                </a>
+              ))}
+              {!results.length && (
+                <p>
+                  {t(
+                    "No matches. Try another keyword.",
+                    "কিছু পাওয়া যায়নি। অন্য শব্দ লিখুন।",
+                  )}
+                </p>
+              )}
+            </>
+          )}
+          {modal === "preview" && cur && (
+            <>
+              <div className="preview">
+                <img src={"/home/" + cur[1] + ".webp"} alt="" />
+                {cur[9] && (
+                  <img
+                    className="device"
+                    src={"/cinematic/" + cur[9] + ".webp"}
+                    alt=""
+                  />
+                )}
+              </div>
+              <h2>{cur[0]}</h2>
+              <p>{t(cur[4], cur[5])}</p>
+              {action(cur)}
+            </>
+          )}
+          {modal === "join" && (
+            <>
+              <h3>
+                {choice === "Newsletter"
+                  ? t("Newsletter", "নিউজলেটার")
+                  : "Cherry"}
+              </h3>
+              <p>{consent}</p>
+              <a
+                href={mail(
+                  choice === "Newsletter"
+                    ? "Subscribe me to Atherious Labs news"
+                    : "Cherry — " + choice,
+                )}
+              >
+                {t("Send email request", "ইমেইলে অনুরোধ পাঠান")} ↗︎
+              </a>
+              <p>{email}</p>
+            </>
+          )}
+          {modal === "cookies" && (
+            <>
+              <h3>{t("Cookie settings", "কুকি সেটিংস")}</h3>
+              <p>
+                {t(
+                  "This page can remember your language in this browser. Turning this off clears that preference.",
+                  "এই ব্রাউজারে ভাষা সংরক্ষণ করতে পারেন। বন্ধ করলে সংরক্ষিত ভাষা মুছে যাবে।",
+                )}
+              </p>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(e) => language(bn, e.target.checked)}
+                />{" "}
+                {t("Remember language", "ভাষা মনে রাখুন")}
+              </label>
+            </>
+          )}
+        </div>
+      </dialog>
+    </div>
+  );
 }
