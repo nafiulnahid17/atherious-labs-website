@@ -3,7 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/prepare-entrance.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/prepare-entrance.mjs",
+    "precf:build": "node scripts/prepare-entrance.mjs",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "next lint",

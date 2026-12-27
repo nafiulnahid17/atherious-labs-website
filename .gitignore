@@ -8,3 +8,4 @@ cloudflare-env.d.ts
 .env.local
 .DS_Store
 npm-debug.log*
+/public/media/entrance/v2/*.mp4

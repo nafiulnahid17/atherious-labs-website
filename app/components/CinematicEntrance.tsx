@@ -10,9 +10,8 @@
  * Bump ENTRANCE_VERSION (and the media folder) to show a new cut to everyone.
  */
 
-export const ENTRANCE_VERSION = "v1";
+export const ENTRANCE_VERSION = "v2";
 const MEDIA_BASE = `/media/entrance/${ENTRANCE_VERSION}/`;
-const STATIC_BASE = `/intro/${ENTRANCE_VERSION}/`;
 
 /**
  * Runs in <head> before first paint. Decides whether this page load should see the
@@ -39,6 +38,7 @@ const MARKUP = `
     <div class="ae-grade" aria-hidden="true"></div>
   </div>
   <div class="ae-edge" aria-hidden="true"></div>
+  <button type="button" class="ae-skip ae-sound" aria-label="Mechanical sound" aria-pressed="false" hidden>Sound on</button>
   <button type="button" class="ae-skip" data-ae-skip>
     <span class="ae-skip-label">Skip intro</span>
     <svg class="ae-skip-ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
@@ -65,27 +65,22 @@ const MARKUP = `
  */
 const CONTROLLER_SCRIPT = `(function(){
 var d=document.documentElement,w=window;
-var MEDIA=${JSON.stringify(MEDIA_BASE)},STATIC=${JSON.stringify(STATIC_BASE)};
+var MEDIA=${JSON.stringify(MEDIA_BASE)};
 var layer=document.getElementById("ae-layer");if(!layer)return;
 var veil=document.querySelector(".ae-veil"),video=layer.querySelector(".ae-video"),still=layer.querySelector(".ae-still"),skip=layer.querySelector("[data-ae-skip]"),label=layer.querySelector(".ae-skip-label"),sr=layer.querySelector(".ae-sr");
 var LEAVE_MS=1320,state="idle",timers=[],raf=0,stallTimer=0,prevFocus=null;
 function t(fn,ms){var id=setTimeout(fn,ms);timers.push(id);return id}
 function clear(){for(var i=0;i<timers.length;i++)clearTimeout(timers[i]);timers=[];if(raf)cancelAnimationFrame(raf);raf=0;clearTimeout(stallTimer)}
-function isApple(){var u=navigator.userAgent;return /iP(hone|ad|od)/.test(u)||(/Macintosh/.test(u)&&/Safari\\//.test(u)&&!/(Chrome|Chromium|CriOS|Edg|Firefox|FxiOS|OPR)\\//.test(u))}
+var sound=layer.querySelector(".ae-sound");
 function pick(){
-  var vw=w.innerWidth||1280,vh=w.innerHeight||720,portrait=vw/vh<0.75;
-  var c=navigator.connection||navigator.mozConnection||navigator.webkitConnection||{},et=c.effectiveType||"";
-  var slow=!!c.saveData||et==="slow-2g"||et==="2g";
-  var px=Math.max(vw,vh)*Math.min(w.devicePixelRatio||1,2);
-  var tier=portrait?"portrait":((et==="3g"||px<1500)?"720":"1080");
-  var webm=!isApple()&&video.canPlayType('video/webm; codecs="vp9"')==="probably";
-  var ps=portrait?"portrait":"1080";
-  return{slow:slow,src:MEDIA+"entrance-"+tier+(webm?".webm":".mp4"),poster:STATIC+"poster-"+ps+".jpg",brand:STATIC+"brand-"+ps+".jpg"};
+  var tier=w.innerHeight>w.innerWidth?"mobile":"desktop";
+  var c=navigator.connection||navigator.mozConnection||navigator.webkitConnection||{},et=c.effectiveType;
+  return {slow:!!c.saveData||et==="slow-2g"||et==="2g",src:MEDIA+tier+".mp4",poster:MEDIA+tier+".jpg"};
 }
 function trapKeys(e){
-  if(state!=="playing"&&state!=="fallback")return;
+  if(state==="idle"||state==="leaving")return;
   if(e.key==="Escape"){e.preventDefault();finish("skipped");return}
-  if(e.key==="Tab"){e.preventDefault();skip.focus({preventScroll:true})}
+  if(e.key==="Tab"){e.preventDefault();(document.activeElement===skip&&!sound.hidden?sound:skip).focus({preventScroll:true})}
 }
 function progress(){
   if(state!=="playing")return;
@@ -94,7 +89,7 @@ function progress(){
 }
 function showStill(reason){
   if(state!=="playing"&&state!=="loading")return;
-  state="fallback";clear();
+  state="fallback";clear();sound.hidden=true;
   layer.classList.add("is-fallback");
   label.textContent="Enter";skip.setAttribute("aria-label","Enter the Atherious Labs website");
   sr.textContent="Atherious Labs. Engineering Intelligent Systems for the Future.";
@@ -103,7 +98,7 @@ function showStill(reason){
 }
 function finish(status){
   if(state==="leaving"||state==="idle")return;
-  state="leaving";clear();
+  state="leaving";clear();video.muted=true;sound.hidden=true;
   layer.style.setProperty("--ae-p","1");
   d.setAttribute("data-entrance","leaving");
   t(function(){
@@ -115,7 +110,7 @@ function finish(status){
     if(/[?&]intro=/.test(w.location.search)){try{var u=new URL(w.location.href);u.searchParams.delete("intro");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}catch(e){}}
     var main=document.querySelector("main");
     if(prevFocus&&prevFocus!==document.body&&document.contains(prevFocus)){try{prevFocus.focus({preventScroll:true})}catch(e){}}
-    else if(document.activeElement===skip){skip.blur()}
+    else if(document.activeElement===skip||document.activeElement===sound){document.activeElement.blur()}
     try{w.dispatchEvent(new Event("resize"))}catch(e){}
     try{w.dispatchEvent(new CustomEvent("atherious:entrance",{detail:{status:status}}))}catch(e){}
   },LEAVE_MS);
@@ -128,7 +123,10 @@ function start(isReplay){
   layer.classList.remove("is-fallback");layer.style.setProperty("--ae-p","0");
   label.textContent="Skip intro";skip.setAttribute("aria-label","Skip the cinematic intro");
   sr.textContent="";
-  still.src=m.brand;
+  still.src=m.poster;
+  sound.hidden=true;
+  sound.textContent="Sound on";
+  sound.setAttribute("aria-pressed","false");
   d.setAttribute("data-entrance",isReplay?"replay":"play");
   document.addEventListener("keydown",trapKeys,true);
   if(isReplay){requestAnimationFrame(function(){requestAnimationFrame(function(){if(d.getAttribute("data-entrance")==="replay")d.setAttribute("data-entrance","play")})})}
@@ -144,13 +142,18 @@ function start(isReplay){
 }
 video.addEventListener("playing",function(){
   clearTimeout(stallTimer);
-  if(state==="loading"){state="playing";layer.classList.add("is-playing");raf=requestAnimationFrame(progress);
+  if(state==="loading"){state="playing";sound.hidden=false;layer.classList.add("is-playing");raf=requestAnimationFrame(progress);
     var dur=video.duration;if(dur&&isFinite(dur)){t(function(){if(state==="playing")finish("completed")},(dur+6)*1000)}
   }
 });
 video.addEventListener("waiting",function(){if(state!=="playing")return;clearTimeout(stallTimer);stallTimer=setTimeout(function(){if(state==="playing")finish("stalled")},3200)});
 video.addEventListener("ended",function(){if(state==="playing")finish("completed")});
 video.addEventListener("error",function(){if(state==="loading"||state==="playing")showStill("error")});
+sound.addEventListener("click",function(){
+  video.muted=!video.muted;
+  sound.setAttribute("aria-pressed",String(!video.muted));
+  sound.textContent=video.muted?"Sound on":"Mute";
+});
 skip.addEventListener("click",function(){finish(state==="fallback"?"entered":"skipped")});
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&state==="playing"&&video.paused&&!video.ended){var p=video.play();if(p&&p.catch)p.catch(function(){})}});
 w.AtheriousEntrance={replay:function(){if(state==="idle"){layer.classList.remove("is-playing");start(true)}},version:${JSON.stringify(ENTRANCE_VERSION)}};

@@ -266,27 +266,16 @@ html[data-entrance="leaving"] .ae-progress {
   }
 }
 
-@media (max-width: 640px) {
-  .ae-skip {
-    right: 50%;
-    transform: translateX(50%);
-    animation-name: ae-fade-up-center;
-  }
-
-  .ae-skip:active {
-    transform: translateX(50%) scale(0.97);
-  }
+.ae-sound {
+  left: max(1.5rem, calc(env(safe-area-inset-left) + 1rem));
+  right: auto;
+  padding: 0 1rem;
+  min-height: 46px;
 }
-
-@keyframes ae-fade-up-center {
-  from {
-    opacity: 0;
-    transform: translate3d(50%, 10px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(50%, 0, 0);
-  }
+.ae-sound[hidden] { display: none; }
+@media (max-width: 640px) {
+  .ae-skip { right: max(12px, env(safe-area-inset-right)); letter-spacing: .12em; }
+  .ae-sound { left: max(12px, env(safe-area-inset-left)); right: auto; }
 }
 
 /* Visitors who ask for less motion only see the entrance on an explicit replay,
