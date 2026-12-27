@@ -25,7 +25,8 @@
 .sea {
   position: relative;
   isolation: isolate;
-  height: 56.8vw;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 .ocean-art,
@@ -124,10 +125,7 @@
 }
 @media (min-width: 1001px) {
 }
-@media (max-width: 760px) and (orientation: portrait) {
-  .sea {
-    height: clamp(540px, 86svh, 185vw);
-  }
+@media (max-width: 1024px) and (orientation: portrait) {
   .sea::after {
     background: linear-gradient(
       #00132da6,
@@ -144,11 +142,11 @@
     bottom: 9%;
   }
   .sea-copy h1 {
-    font-size: 13.1vw;
+    font-size: min(13.1vw, 7.8dvh);
   }
   .sea-actions {
     gap: 6vw;
-    font-size: 3.8vw;
+    font-size: min(3.8vw, 22px);
     margin-top: 6vw;
   }
 }
@@ -166,9 +164,7 @@
 .depth:lang(bn) * {
   letter-spacing: normal;
 }
-.depth:lang(bn) .wide {
-  display: none;
-}
+
 .depth a:hover,
 .depth button:not(:disabled):hover {
   color: #87e1ff;
@@ -227,8 +223,7 @@
 .primary {
   gap: 1.18vw;
 }
-.primary small,
-.wide:lang(bn) {
+.primary small {
   display: none;
 }
 .tools {
@@ -637,8 +632,7 @@ body:has(.depth dialog[open]) {
   .tools {
     gap: 12px;
   }
-  .tools .outline,
-  .wide {
+  .tools .outline {
     display: none;
   }
   .highlights {
@@ -718,5 +712,89 @@ body:has(.depth dialog[open]) {
   .depth * {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Native page snapping keeps touch, keyboard and oversized sections scrollable. */
+html:has(.depth) {
+  scroll-snap-type: y mandatory;
+}
+.depth > main > section,
+.depth > footer {
+  min-height: 100vh;
+  min-height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.depth .block {
+  align-content: center;
+}
+.depth .block:not(.split, .foot) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.depth .block:not(.split, .foot) > a {
+  align-self: flex-start;
+}
+.depth .rail {
+  flex-shrink: 0;
+}
+.depth .foot {
+  align-items: start;
+}
+.tools .lng-trigger {
+  gap: 4px;
+}
+.languages {
+  display: grid;
+  gap: 12px;
+}
+.languages h3 {
+  margin-bottom: 12px;
+}
+.languages button {
+  display: flex;
+  justify-content: space-between;
+  border-radius: 10px;
+  border: 1px solid #ffffff38;
+  padding: 16px;
+}
+.languages button[aria-pressed="true"] {
+  background: #0c3d69;
+  border-color: #74ceff;
+}
+@media (max-width: 360px) {
+  .mast .tools {
+    gap: 8px;
+  }
+  .mast .sea-brand {
+    font-size: 15px;
+    gap: 4px;
+  }
+  .mast .sea-brand img {
+    width: 28px;
+  }
+}
+@media (orientation: landscape) and (max-aspect-ratio: 3/2) {
+  .sea .ocean-art {
+    object-position: 65% 50%;
+  }
+  .sea-copy {
+    top: 34%;
+  }
+}
+@media (min-aspect-ratio: 2/1) {
+  .sea .ocean-art {
+    object-position: center 27%;
+  }
+  .sea-copy {
+    top: 32%;
+  }
+  .sea-copy h1 {
+    font-size: min(6.7vw, 14dvh);
+  }
+  .sea-actions {
+    margin-top: 4dvh;
   }
 }

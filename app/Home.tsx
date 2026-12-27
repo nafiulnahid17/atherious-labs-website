@@ -124,6 +124,52 @@ export default function Home() {
       document.removeEventListener("keydown", escape);
     };
   }, []);
+  // Treat one wheel burst as one step. Leave touch and oversized content native.
+  useEffect(() => {
+    let lastStep = 0;
+    function step(event: WheelEvent) {
+      if (
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.defaultPrevented ||
+        Math.abs(event.deltaY) <= Math.abs(event.deltaX) ||
+        document.documentElement.dataset.entrance ||
+        dialog.current?.open ||
+        (event.target as Element)?.closest?.(".panel")
+      )
+        return;
+      const sections = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          ".depth > main > section, .depth > footer",
+        ),
+      );
+      const now = performance.now();
+      if (lastStep && now - lastStep < 650) {
+        event.preventDefault();
+        return;
+      }
+      const down = event.deltaY > 0;
+      const i = sections.findIndex((section) => {
+        const rect = section.getBoundingClientRect();
+        return (
+          Math.abs(down ? rect.bottom - window.innerHeight : rect.top) <= 2
+        );
+      });
+      if (i < 0) return;
+      const next = sections[i + (down ? 1 : -1)];
+      if (!next) return;
+      event.preventDefault();
+      lastStep = now;
+      next.scrollIntoView({
+        block: down ? "start" : "end",
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+    }
+    window.addEventListener("wheel", step, { passive: false });
+    return () => window.removeEventListener("wheel", step);
+  }, []);
   function open(type: string, item = "") {
     setMenu(false);
     setCompany(false);
@@ -228,7 +274,7 @@ export default function Home() {
         <section className="sea">
           <picture>
             <source
-              media="(max-width:760px) and (orientation:portrait)"
+              media="(max-width:1024px) and (orientation:portrait)"
               srcSet="/home/depth-mobile.webp"
             />
             <img
@@ -293,16 +339,25 @@ export default function Home() {
                 </svg>
               </button>
               <button
-                onClick={() => language(!bn, remember)}
-                aria-label="English / বাংলা"
+                className="lng-trigger"
+                aria-haspopup="dialog"
+                aria-label={t("Lng · Choose language", "Lng · ভাষা নির্বাচন")}
+                onClick={() => open("language")}
               >
-                {bn ? (
-                  "EN"
-                ) : (
-                  <>
-                    <span className="wide">EN / </span>বাংলা
-                  </>
-                )}
+                <svg
+                  aria-hidden="true"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+                  <path d="M2 12h20" />
+                </svg>
+                Lng
               </button>
               <a className="outline" href={consult}>
                 {t("Free consultation", "বিনামূল্যে পরামর্শ")} <Arrow />
@@ -662,9 +717,18 @@ export default function Home() {
         <p>© 2026 Atherious Labs</p>
       </footer>
       <dialog
-        onKeyDown={(event) => { if (event.key === "Escape") {event.preventDefault(); event.currentTarget.close();} }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            event.currentTarget.close();
+          }
+        }}
         ref={dialog}
-        aria-label={t("Atherious Labs details", "বিস্তারিত")}
+        aria-label={
+          modal === "language"
+            ? t("Choose language", "ভাষা নির্বাচন")
+            : t("Atherious Labs details", "বিস্তারিত")
+        }
         className={modal === "preview" ? "full" : ""}
         onClose={() => setModal("")}
         onClick={(e) => {
@@ -679,6 +743,25 @@ export default function Home() {
           >
             ×
           </button>
+          {modal === "language" && (
+            <div className="languages">
+              <h3>{t("Choose language", "ভাষা নির্বাচন")}</h3>
+              {["English", "বাংলা"].map((label, i) => (
+                <button
+                  key={label}
+                  lang={i ? "bn" : "en"}
+                  aria-pressed={bn === (i === 1)}
+                  onClick={() => {
+                    language(i === 1, remember);
+                    dialog.current?.close();
+                  }}
+                >
+                  {label}
+                  <span aria-hidden="true">{bn === (i === 1) ? "✓" : ""}</span>
+                </button>
+              ))}
+            </div>
+          )}
           {modal === "search" && (
             <>
               <h3>{t("Intelligent search", "অনুসন্ধান")}</h3>
