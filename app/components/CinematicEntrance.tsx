@@ -45,10 +45,6 @@ const MARKUP = `
   <div class="ae-edge" aria-hidden="true"></div>
   <div class="ae-grade" aria-hidden="true"></div>
   <canvas class="ae-depth" aria-hidden="true"></canvas>
-  <button type="button" class="ae-play" hidden>
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M5 3v18l16-9z"/></svg>
-    Play with sound
-  </button>
   <button type="button" class="ae-skip" data-ae-skip>
     <span class="ae-skip-label">Skip intro</span>
     <svg class="ae-skip-ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
@@ -81,7 +77,7 @@ var veil=document.querySelector(".ae-veil"),video=layer.querySelector(".ae-video
 var LEAVE_MS=1320,state="idle",timers=[],raf=0,stallTimer=0,prevFocus=null;
 function t(fn,ms){var id=setTimeout(fn,ms);timers.push(id);return id}
 function clear(){for(var i=0;i<timers.length;i++)clearTimeout(timers[i]);timers=[];if(raf)cancelAnimationFrame(raf);raf=0;clearTimeout(stallTimer)}
-var gate=layer.querySelector(".ae-play"),stage=layer.querySelector(".ae-stage");
+var stage=layer.querySelector(".ae-stage");
 // Project a tilted instrument ring and a moving field of light through the same lens.
 var canvas=layer.querySelector(".ae-depth"),ctx=canvas.getContext("2d");
 var reduced=w.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -162,34 +158,47 @@ function depth(ms){
   }
 }
 function preview(ms){
-  if(state!=="prompt"&&state!=="loading")return;
+  if(state!=="waiting"&&state!=="loading")return;
   depth(ms);
   if(!portrait&&!reduced)raf=requestAnimationFrame(preview);
 }
-function playAudible(){
-  if(state!=="loading"&&state!=="prompt")return;
-  state="loading";gate.hidden=true;
-  layer.classList.remove("is-prompt");
-  video.muted=false;
+// Ask for audible playback first. If policy blocks it, keep the film moving
+// and use the first interaction with the scene to enable audio in place.
+function autoplay(silent){
+  if(state!=="loading")return;
+  video.muted=silent;
   var requested=video.src;
   var timeout=t(function(){if(state==="loading"&&!retryPortrait())showStill("timeout")},8000);
   function rejected(err){
-    if(requested!==video.src)return;
+    if(requested!==video.src||state!=="loading")return;
     clearTimeout(timeout);
-    if(state!=="loading")return;
     if(err.name==="NotAllowedError"){
-      state="prompt";
-      gate.hidden=false;layer.classList.add("is-prompt");
-      sr.textContent="Press play to start the introduction with sound.";
+      if(!silent){autoplay(true);return}
+      // Some webviews also block muted autoplay.
+      state="waiting";
+      sr.textContent="Tap the intro or press Enter to play.";
       return;
     }
     if(!retryPortrait())showStill("autoplay");
   }
   try{var pr=video.play();if(pr&&pr.catch)pr.catch(rejected)}catch(err){rejected(err)}
 }
-gate.addEventListener("click",playAudible);
+function enableAudio(){
+  if(state==="waiting"){state="loading";autoplay(false);return}
+  if((state!=="loading"&&state!=="playing")||!video.muted)return;
+  video.muted=false;
+  sr.textContent="";
+  // Mobile browsers may pause as the audio track becomes audible.
+  if(video.paused&&!video.ended){
+    var resumed=video.play();
+    if(resumed&&resumed.catch)resumed.catch(function(){
+      if(state!=="playing"&&state!=="loading")return;
+      clear();state="loading";raf=requestAnimationFrame(preview);autoplay(true);
+    });
+  }
+}
 layer.addEventListener("click",function(e){
-  if(state==="prompt"&&!e.target.closest("button"))playAudible();
+  if(!skip.contains(e.target))enableAudio();
 });
 
 var portrait=false,alternate="";
@@ -206,14 +215,14 @@ function pick(){
 function retryPortrait(){
   if(!alternate||state==="idle"||state==="leaving")return false;
   var url=alternate;alternate="";
-  clear();state="loading";video.src=url;video.load();playAudible();
+  clear();state="loading";video.src=url;video.load();autoplay(false);
   return true;
 }
 function trapKeys(e){
   if(state==="idle"||state==="leaving")return;
-  if(state==="prompt"&&(e.key==="Enter"||e.key===" ")&&document.activeElement===layer){e.preventDefault();playAudible();return}
+  if((e.key==="Enter"||e.key===" ")&&document.activeElement===layer){e.preventDefault();enableAudio();return}
   if(e.key==="Escape"){e.preventDefault();finish("skipped");return}
-  if(e.key==="Tab"){e.preventDefault();(document.activeElement===skip&&!gate.hidden?gate:skip).focus({preventScroll:true})}
+  if(e.key==="Tab"){e.preventDefault();skip.focus({preventScroll:true})}
 }
 // Horizontal camera positions in the original 320-unit storyboard.
 var path=[[0,164],[.7,150],[1.3,128],[1.65,131],[2.2,149],[3,151],[3.7,148],[4.3,150],[5.12,166],[5.55,156],[6.1,145],[6.9,143],[7.9,145],[8.45,149],[8.96,171],[9.35,166],[10,116],[10.55,111],[11.34,161],[12.27,140],[13,139],[13.68,153],[15.37,154],[16.35,146],[17.3,156],[18.4,163],[19.4,160],[20.35,153],[21.2,148],[22.2,167],[23.1,201],[23.75,194],[24.55,169],[25.1,161]];
@@ -240,9 +249,9 @@ function progress(ms){
   raf=requestAnimationFrame(progress);
 }
 function showStill(reason){
-  if(state!=="playing"&&state!=="loading"&&state!=="prompt")return;
-  state="fallback";clear();gate.hidden=true;
-  layer.classList.remove("is-prompt");layer.classList.add("is-fallback");
+  if(state!=="playing"&&state!=="loading"&&state!=="waiting")return;
+  state="fallback";clear();
+  layer.classList.add("is-fallback");
   label.textContent="Enter";skip.setAttribute("aria-label","Enter the Atherious Labs website");
   sr.textContent="Atherious Labs. Engineering Intelligent Systems for the Future.";
   try{video.pause()}catch(e){}
@@ -250,7 +259,7 @@ function showStill(reason){
 }
 function finish(status){
   if(state==="leaving"||state==="idle")return;
-  state="leaving";clear();video.pause();gate.hidden=true;layer.classList.remove("is-prompt");
+  state="leaving";clear();video.pause();
   layer.style.setProperty("--ae-p","1");
   d.setAttribute("data-entrance","leaving");
   t(function(){
@@ -262,7 +271,7 @@ function finish(status){
     if(/[?&]intro=/.test(w.location.search)){try{var u=new URL(w.location.href);u.searchParams.delete("intro");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}catch(e){}}
     var main=document.querySelector("main");
     if(prevFocus&&prevFocus!==document.body&&document.contains(prevFocus)){try{prevFocus.focus({preventScroll:true})}catch(e){}}
-    else if(document.activeElement===skip||document.activeElement===gate){document.activeElement.blur()}
+    else if(document.activeElement===skip){document.activeElement.blur()}
     try{w.dispatchEvent(new Event("resize"))}catch(e){}
     try{w.dispatchEvent(new CustomEvent("atherious:entrance",{detail:{status:status}}))}catch(e){}
   },LEAVE_MS);
@@ -276,7 +285,6 @@ function start(isReplay){
   label.textContent="Skip intro";skip.setAttribute("aria-label","Skip the cinematic intro");
   sr.textContent="";
   still.src=m.poster;
-  gate.hidden=true;
   phase=eyeX=eyeY=aimX=aimY=0;
   d.setAttribute("data-entrance",isReplay?"replay":"play");
   document.addEventListener("keydown",trapKeys,true);
@@ -290,19 +298,19 @@ function start(isReplay){
   video.poster=m.poster;video.src=m.src;
   try{video.load()}catch(e){}
   raf=requestAnimationFrame(preview);
-  playAudible();
+  autoplay(false);
 }
 video.addEventListener("playing",function(){
   clearTimeout(stallTimer);
-  if(state==="loading"||state==="prompt"){layer.classList.remove("is-prompt");state="playing";cancelAnimationFrame(raf);gate.hidden=true;sr.textContent="";layer.classList.add("is-playing");raf=requestAnimationFrame(progress);
+  if(state==="loading"||state==="waiting"){state="playing";cancelAnimationFrame(raf);sr.textContent=video.muted?"Tap the intro or press Enter for sound.":"";layer.classList.add("is-playing");raf=requestAnimationFrame(progress);
     var dur=video.duration;if(dur&&isFinite(dur)){t(function(){if(state==="playing")finish("completed")},(dur+6)*1000)}
   }
 });
 video.addEventListener("waiting",function(){if(state!=="playing")return;clearTimeout(stallTimer);stallTimer=setTimeout(function(){if(state==="playing")finish("stalled")},3200)});
 video.addEventListener("ended",function(){if(state==="playing")finish("completed")});
-video.addEventListener("error",function(){if(!retryPortrait()&&(state==="loading"||state==="playing"||state==="prompt"))showStill("error")});
+video.addEventListener("error",function(){if(!retryPortrait()&&(state==="loading"||state==="playing"||state==="waiting"))showStill("error")});
 skip.addEventListener("click",function(){finish(state==="fallback"?"entered":"skipped")});
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&state==="playing"&&video.paused&&!video.ended){clear();state="loading";raf=requestAnimationFrame(preview);playAudible()}});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&state==="playing"&&video.paused&&!video.ended){clear();state="loading";raf=requestAnimationFrame(preview);autoplay(false)}});
 w.AtheriousEntrance={replay:function(){if(state==="idle"){layer.classList.remove("is-playing");start(true)}},version:${JSON.stringify(ENTRANCE_VERSION)}};
 document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href="#replay-intro"],[data-replay-intro]');if(a){e.preventDefault();w.AtheriousEntrance.replay()}});
 if(d.getAttribute("data-entrance")==="play"){start(false)}
