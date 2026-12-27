@@ -193,8 +193,6 @@
 .mast,
 .primary,
 .tools,
-.highlights,
-.highlights button,
 .row,
 .actions,
 .identity,
@@ -274,20 +272,7 @@
   margin-right: 12px;
   color: #70dafe;
 }
-.highlights {
-  position: absolute;
-  top: 100%;
-  left: 2.65vw;
-  gap: 1.6vw;
-}
-.highlights button {
-  gap: 7px;
-}
-.highlights img {
-  width: 21px;
-  height: 21px;
-  object-fit: contain;
-}
+
 .block {
   margin: 0 auto;
   padding: 5vw 4.8vw;
@@ -597,10 +582,7 @@ body:has(.depth dialog[open]) {
   .tools {
     gap: 20px;
   }
-  .highlights {
-    left: 4%;
-    gap: 18px;
-  }
+
   .cap {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -635,14 +617,7 @@ body:has(.depth dialog[open]) {
   .tools .outline {
     display: none;
   }
-  .highlights {
-    font-size: 12px;
-    gap: 12px;
-  }
-  .highlights img {
-    width: 16px;
-    height: 16px;
-  }
+
   .sea:after {
     background: linear-gradient(
       #00132de0,
@@ -701,9 +676,6 @@ body:has(.depth dialog[open]) {
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  .highlights {
-    display: none;
-  }
   .sea {
     min-height: 286px;
   }
@@ -796,5 +768,263 @@ html:has(.depth) {
   }
   .sea-actions {
     margin-top: 4dvh;
+  }
+}
+
+.depth .lng-trigger {
+  min-width: 36px;
+}
+.depth .lng-trigger svg {
+  width: 21px;
+  height: 21px;
+}
+.depth .block:not(.foot) > small:first-child,
+.split > div > small:first-of-type {
+  letter-spacing: 0.12em;
+  font-size: 12px;
+  text-transform: uppercase;
+  font-weight: 650;
+}
+.depth:lang(bn) small {
+  letter-spacing: normal !important;
+}
+#projects {
+  padding-block: clamp(26px, 4vh, 60px);
+}
+.rail article {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.rail .art {
+  flex-shrink: 0;
+}
+.rail .tagline {
+  color: white;
+  font-weight: 550;
+  margin: 9px 0 0;
+}
+.rail .note {
+  margin: 6px 0 14px;
+}
+.rail .availability {
+  margin: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.availability:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.depth .read-link,
+.news-card span,
+.cap span {
+  color: #8ee6ff;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 620;
+}
+.depth .read-link {
+  border-bottom: 1px solid #6bd9ff80;
+  min-height: 40px;
+}
+.depth .read-link:hover {
+  color: white;
+  border-color: white;
+}
+.depth .rail .actions {
+  justify-content: space-between;
+  border-top: 1px solid #ffffff26;
+  margin-top: 18px;
+  padding-top: 9px;
+}
+.rail .actions .read-link {
+  border: 0;
+}
+.signature {
+  width: clamp(80px, 12vw, 230px);
+  max-height: 18vh;
+  object-fit: contain;
+  margin-bottom: 26px;
+}
+#team,
+.final {
+  background:
+    radial-gradient(ellipse at 8% 0%, #073f70, transparent 65%), #02152d;
+}
+.split {
+  align-items: center;
+}
+.cap a {
+  display: flex;
+  flex-direction: column;
+}
+.cap span {
+  margin-top: auto;
+}
+.depth .pathway {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2vw;
+  list-style: none;
+  margin: 26px 0;
+}
+.pathway li {
+  display: flex;
+  gap: 16px;
+  border-top: 1px solid #68bcff45;
+  padding-top: 18px;
+}
+.pathway li > span {
+  font-size: 13px;
+  font-weight: 650;
+  color: #77d9ff;
+  line-height: 1.65;
+}
+.pathway b {
+  font-weight: 600;
+  font-size: clamp(16px, 1.25vw, 24px);
+}
+.depth .pathway p {
+  margin: 5px 0 0;
+  line-height: 1.48;
+}
+#clients .pathway {
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+#clients {
+  background: radial-gradient(ellipse at 5% 80%, #063665, transparent 60%);
+}
+#clients > div:first-child::after {
+  content: "";
+  display: block;
+  height: clamp(120px, 25vh, 300px);
+  margin-top: 22px;
+  background: url(/cinematic/prism.webp) left center/contain no-repeat;
+}
+#partners .event {
+  align-self: stretch;
+  padding: clamp(24px, 4vw, 70px);
+  background:
+    linear-gradient(90deg, #052341 10%, #0523418a),
+    url(/home/depth.webp) center 30% / cover;
+}
+#partners .event small {
+  display: block;
+}
+#press {
+  background: linear-gradient(130deg, #081f3c, #00112d);
+}
+#press > div::before {
+  content: "";
+  display: block;
+  height: clamp(125px, 28vh, 340px);
+  margin-bottom: 22px;
+  background: url(/cinematic/bangladesh-map.webp) left center/contain no-repeat;
+}
+.news-card {
+  display: block;
+  padding: clamp(22px, 3vw, 60px);
+  background: #ffffff08;
+  border: 1px solid #9ddaff36;
+  border-radius: 20px;
+}
+.news-card strong {
+  display: block;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #9ddaff36;
+}
+.teaser {
+  background-image:
+    linear-gradient(90deg, #061730 4%, #061730cf 45%, #06173022),
+    url(/home/voice.webp);
+}
+.teaser blockquote {
+  font-size: clamp(22px, 2.5vw, 50px);
+  margin: 24px 0;
+  font-weight: 520;
+  letter-spacing: -0.035em;
+}
+.service-more {
+  margin-bottom: 24px;
+}
+.depth .final {
+  background:
+    linear-gradient(90deg, #00112d 5%, #00112ddd 60%, #00112d88),
+    url(/home/depth.webp) center/cover;
+}
+@media (max-width: 760px) {
+  .depth .pathway {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin: 18px 0;
+  }
+  .pathway li {
+    padding-top: 12px;
+  }
+  .depth .pathway p,
+  .depth .rail p {
+    font-size: 14px;
+  }
+  .rail {
+    padding-top: 18px;
+  }
+  .rail .identity {
+    margin-top: 14px;
+  }
+  .rail .actions {
+    gap: 5px;
+  }
+  .rail .actions a {
+    font-size: 12px;
+  }
+  .rail .note {
+    line-height: 1.5;
+  }
+  .depth .block:not(.foot) > small:first-child,
+  .depth .split > div > small:first-of-type {
+    font-size: 11px;
+  }
+  #clients > div:first-child::after {
+    display: none;
+  }
+  #press > div::before {
+    height: 130px;
+  }
+  .teaser {
+    padding-top: 148px;
+    background:
+      linear-gradient(0deg, #031731 58%, transparent 100%),
+      url(/home/voice.webp) top center/100% auto no-repeat;
+  }
+  .cap a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 10px;
+    padding: 16px;
+  }
+  .cap a small {
+    display: none;
+  }
+  .cap p {
+    grid-column: 1/-1;
+    margin: 0;
+    font-size: 14px;
+  }
+  .cap span {
+    grid-area: 1/2;
+    align-self: center;
+    font-size: 12px;
+    margin: 0;
+  }
+  .cap h3 {
+    font-size: 17px;
   }
 }

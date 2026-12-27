@@ -45,7 +45,7 @@ const projects = [
   ],
   [
     "Vexora AI",
-    "vex",
+    "vexora",
     "/home/vex.svg",
     "vexora",
     "Automation for Adobe Illustrator",
@@ -74,7 +74,19 @@ const nav = [
 ];
 const consult = mail("Book a free consultation");
 function Arrow() {
-  return <span aria-hidden="true">↗︎</span>;
+  return (
+    <svg
+      aria-hidden="true"
+      width="1em"
+      height="1em"
+      viewBox="0 0 20 20"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      fill="none"
+    >
+      <path d="M4 16 16 4M5 4h11v11" />
+    </svg>
+  );
 }
 export default function Home() {
   const [bn, setBn] = useState(false),
@@ -221,7 +233,7 @@ export default function Home() {
             lex: "আইন লেক্সগ্লোবাল lawyer legal research drafting",
             sun: "সানশট writing code images",
             voice: "চেরি voice assistant ভয়েস",
-            vex: "ভেক্সোরা vector design",
+            vexora: "ভেক্সোরা vector design",
           } as Record<string, string>
         )[p[1]],
     ]),
@@ -251,11 +263,54 @@ export default function Home() {
     });
   }
   const cur = projects.find((p) => p[0] === choice);
+
+  const productNotes: Record<string, [string, string]> = {
+    lex: [
+      "Organize case notes, draft a first document and prepare questions for a lawyer in Bangladesh.",
+      "মামলার নোট সাজান, নথির খসড়া লিখুন এবং আইনজীবীর জন্য প্রশ্ন তৈরি করুন।",
+    ],
+    sun: [
+      "Start with a brief, refine the copy, then explore images and code for the same project.",
+      "একটি ব্রিফ থেকে লেখা তৈরি করুন। একই প্রজেক্টের ছবি ও কোড নিয়ে কাজ করুন।",
+    ],
+    voice: [
+      "Say “Hey Cherry” to begin. The assistant is being built for calls, music and hands-free app controls.",
+      "“Hey Cherry” বলে শুরু করুন। কথা বলে কল করা, গান চালানো ও অ্যাপ খোলার সুবিধা তৈরি হচ্ছে।",
+    ],
+    vexora: [
+      "Give repetitive Illustrator tasks to Vexora so your design team can focus on the artwork.",
+      "ইলাস্ট্রেটরের পুনরাবৃত্তিমূলক কাজ Vexora-কে দিয়ে ডিজাইনে বেশি সময় দিন।",
+    ],
+  };
+  function more(href: string, topic: string) {
+    return (
+      <a
+        className="read-link"
+        aria-label={t("Read more", "আরও পড়ুন") + " · " + topic}
+        href={href}
+      >
+        {t("Read more", "আরও পড়ুন")} <Arrow />
+      </a>
+    );
+  }
+  function steps(items: string[][]) {
+    return (
+      <ol className="pathway">
+        {items.map(([en, bd, note, translation], i) => (
+          <li key={en}>
+            <span>0{i + 1}</span>
+            <div>
+              <b>{t(en, bd)}</b>
+              <p>{t(note, translation)}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    );
+  }
   const action = (p: string[]) => (
     <div className="actions">
-      <a href={"/products/" + p[3] + "/"}>
-        {t("Explore product", "পণ্য দেখুন")} <Arrow />
-      </a>
+      {more("/products/" + p[3] + "/", p[0])}
       <a href={p[8]}>
         {p[8].startsWith("https")
           ? t("Visit website", "সাইট দেখুন")
@@ -341,7 +396,7 @@ export default function Home() {
               <button
                 className="lng-trigger"
                 aria-haspopup="dialog"
-                aria-label={t("Lng · Choose language", "Lng · ভাষা নির্বাচন")}
+                aria-label={t("Choose language", "ভাষা নির্বাচন")}
                 onClick={() => open("language")}
               >
                 <svg
@@ -357,7 +412,6 @@ export default function Home() {
                   <ellipse cx="12" cy="12" rx="4.5" ry="10" />
                   <path d="M2 12h20" />
                 </svg>
-                Lng
               </button>
               <a className="outline" href={consult}>
                 {t("Free consultation", "বিনামূল্যে পরামর্শ")} <Arrow />
@@ -389,19 +443,11 @@ export default function Home() {
               <nav id="all-links" className="panel">
                 {links}
                 <a href={consult}>
-                  {t("Free consultation", "বিনামূল্যে পরামর্শ")} ↗︎
+                  {t("Free consultation", "বিনামূল্যে পরামর্শ")} <Arrow />
                 </a>
                 <a href="#replay-intro">{t("Replay intro", "ইন্ট্রো দেখুন")}</a>
               </nav>
             )}
-            <div className="highlights">
-              {projects.slice(0, 3).map((p) => (
-                <button key={p[0]} onClick={() => open("preview", p[0])}>
-                  <img src={p[2]} alt="" />
-                  {p[0]}
-                </button>
-              ))}
-            </div>
           </header>
           <div className="sea-copy">
             <h1>
@@ -418,6 +464,7 @@ export default function Home() {
           </div>
         </section>
         <section id="projects" className="block">
+          <small>{t("Featured projects", "নির্বাচিত প্রজেক্ট")}</small>
           <div className="row">
             <h2>{t("Intelligence in Action.", "কাজে বুদ্ধিমত্তা।")}</h2>
             <div className="controls">
@@ -493,8 +540,9 @@ export default function Home() {
                   <img src={p[2]} alt="" />
                   <h3>{p[0]}</h3>
                 </div>
-                <p>{t(p[4], p[5])}</p>
-                <small>{t(p[6], p[7])}</small>
+                <p className="tagline">{t(p[4], p[5])}</p>
+                <p className="note">{t(...productNotes[p[1]])}</p>
+                <small className="availability">{t(p[6], p[7])}</small>
                 {action(p)}
               </article>
             ))}
@@ -503,6 +551,12 @@ export default function Home() {
 
         <section className="block split" id="team">
           <div>
+            <img
+              className="signature"
+              alt=""
+              loading="lazy"
+              src="/cinematic/atherious-emblem.webp"
+            />
             <small>{t("Who we are", "আমরা কারা")}</small>
             <h2>
               {t(
@@ -519,14 +573,23 @@ export default function Home() {
               )}
             </p>
             <p>{t("Founder & CEO", "প্রতিষ্ঠাতা ও সিইও")} · Md. Nahid Alom</p>
-            <a href="/about/">
-              {t("Discover Atherious Labs", "আমাদের সম্পর্কে জানুন")} ↗︎
-            </a>
+            <div className="actions">
+              {more("/about/", t("Our team", "আমাদের টিম"))}
+              <a href={nav[7][2]}>
+                {t("Founder’s journey", "প্রতিষ্ঠাতার পথচলা")} <Arrow />
+              </a>
+            </div>
           </div>
         </section>
         <section className="block" id="research">
           <small>{t("Capabilities", "দক্ষতা")}</small>
           <h2>{t("Research & Innovation", "গবেষণা ও উদ্ভাবন")}</h2>
+          <p>
+            {t(
+              "How do you know whether automation helps? Choose a task, measure how long it takes today and compare the pilot against the same task. Check the exceptions that still need human review.",
+              "অটোমেশন কতটা কাজে লাগছে? একটি কাজ বেছে নিয়ে এখন কত সময় লাগে মাপুন। পরীক্ষামূলক সংস্করণের সঙ্গে তুলনা করুন এবং কোথায় মানুষের যাচাই দরকার দেখুন।",
+            )}
+          </p>
           <div className="cap">
             {[
               [
@@ -559,9 +622,14 @@ export default function Home() {
               ],
             ].map((a, i) => (
               <a href={a[4]} key={a[0]}>
-                <small>0{i + 1} ↗︎</small>
+                <small>
+                  0{i + 1} <Arrow />
+                </small>
                 <h3>{t(a[0], a[1])}</h3>
                 <p>{t(a[2], a[3])}</p>
+                <span>
+                  {t("Read more", "আরও পড়ুন")} <Arrow />
+                </span>
               </a>
             ))}
           </div>
@@ -569,6 +637,12 @@ export default function Home() {
         <section className="block" id="next">
           <small>{t("Coming soon", "আসছে")}</small>
           <h2>{t("What We're Building Next.", "আমাদের পরবর্তী কাজ।")}</h2>
+          <p>
+            {t(
+              "Cherry is designed for moments when your hands are busy. Try the voice showcase to see how a spoken request could work on your phone.",
+              "হাত ব্যস্ত থাকলেও যেন ফোন ব্যবহার করা যায়, সেই লক্ষ্যেই Cherry। কথা বলে কীভাবে কাজ করা যায় তা প্রিভিউতে দেখুন।",
+            )}
+          </p>
           <div className="teaser">
             <div>
               <div className="identity">
@@ -582,6 +656,13 @@ export default function Home() {
                   "কণ্ঠের নির্দেশে অ্যাপ খুলুন, কল করুন ও গান নিয়ন্ত্রণ করুন।",
                 )}
               </p>
+              <blockquote>
+                {t(
+                  "“Hey Cherry, play my music.”",
+                  "“Hey Cherry, আমার গান চালাও।”",
+                )}
+              </blockquote>
+              {more("/products/cherry/", "Cherry")}{" "}
               <div className="actions">
                 {[
                   ["Join waitlist", "অপেক্ষমাণ তালিকায় যোগ দিন"],
@@ -589,7 +670,7 @@ export default function Home() {
                   ["Notify me", "আমাকে জানান"],
                 ].map(([en, bd]) => (
                   <button key={en} onClick={() => open("join", en)}>
-                    {t(en, bd)} ↗︎
+                    {t(en, bd)} <Arrow />
                   </button>
                 ))}
               </div>
@@ -599,7 +680,7 @@ export default function Home() {
         <section id="clients" className="block split">
           <div>
             <small>{t("Client success", "ক্লায়েন্ট সাফল্য")}</small>
-            <h2>{t("What Our Clients Say.", "ক্লায়েন্টদের অভিজ্ঞতা।")}</h2>
+            <h2>{t("What changed for your team?", "আপনার টিমে কী বদলেছে?")}</h2>
           </div>
           <div>
             <p>
@@ -608,9 +689,32 @@ export default function Home() {
                 "আমাদের সঙ্গে কাজ করেছেন? আপনার অভিজ্ঞতা জানান। প্রকাশের আগে আমরা আপনার অনুমোদন নেব।",
               )}
             </p>
-            <a href={mail("My project with Atherious Labs")}>
-              {t("Share your experience", "অভিজ্ঞতা জানান")} ↗︎
-            </a>
+            {steps([
+              [
+                "The challenge",
+                "সমস্যা",
+                "Which task was slowing your team down?",
+                "কোন কাজে বেশি সময় যেত?",
+              ],
+              [
+                "The solution",
+                "সমাধান",
+                "What did you build or use with us?",
+                "আমাদের কোন পণ্য বা সেবা ব্যবহার করেছেন?",
+              ],
+              [
+                "The outcome",
+                "ফলাফল",
+                "What became faster, clearer or easier?",
+                "কোন কাজ এখন সহজ বা দ্রুত হয়েছে?",
+              ],
+            ])}
+            <div className="actions">
+              {more("/services/", t("Services", "সেবা"))}
+              <a href={mail("My project with Atherious Labs")}>
+                {t("Share your experience", "অভিজ্ঞতা জানান")} <Arrow />
+              </a>
+            </div>
           </div>
         </section>
         <section className="block" id="partners">
@@ -620,7 +724,7 @@ export default function Home() {
           <h2>{t("Building Together.", "একসঙ্গে গড়ি।")}</h2>
           <a className="event" href={article}>
             <small>{t("Event partnership", "ইভেন্ট অংশীদারিত্ব")}</small>{" "}
-            Leadership Summit Dhaka 2026 ↗︎
+            Leadership Summit Dhaka 2026 <Arrow />
           </a>
           <p>
             {t(
@@ -628,7 +732,32 @@ export default function Home() {
               "কৌশলগত, প্রযুক্তি, কর্পোরেট, শিক্ষা, ইভেন্ট ও মিডিয়া অংশীদারিত্বের প্রস্তাব পাঠান।",
             )}
           </p>
-          <a href="/partnership/">{t("Become a Partner", "অংশীদার হোন")} ↗︎</a>
+          {steps([
+            [
+              "Research partnerships",
+              "গবেষণা",
+              "Test a shared question with a university or technical team.",
+              "বিশ্ববিদ্যালয় বা প্রযুক্তি টিমের সঙ্গে গবেষণা করুন।",
+            ],
+            [
+              "Product pilots",
+              "পরীক্ষামূলক পণ্য",
+              "Choose a workflow to test with a business team.",
+              "একটি ব্যবসায়িক প্রক্রিয়া নিয়ে কাজ শুরু করুন।",
+            ],
+            [
+              "Events and sponsorships",
+              "ইভেন্ট ও স্পনসরশিপ",
+              "Send the audience, date and role you have in mind.",
+              "আয়োজনের তারিখ, দর্শক ও প্রত্যাশিত ভূমিকা জানান।",
+            ],
+          ])}
+          <div className="actions">
+            {more("/partnership/", t("Partnerships", "অংশীদারিত্ব"))}
+            <a href={mail("Partnership proposal")}>
+              {t("Become a Partner", "অংশীদার হোন")} <Arrow />
+            </a>
+          </div>
         </section>
         <section id="press" className="block split">
           <div>
@@ -637,7 +766,7 @@ export default function Home() {
               {t("Atherious Labs in the Media.", "গণমাধ্যমে অ্যাথেরিয়াস ল্যাবস।")}
             </h2>
           </div>
-          <a href={article}>
+          <a className="news-card" href={article}>
             <strong>Dhaka Tribune</strong>
             <p>
               {t(
@@ -649,7 +778,16 @@ export default function Home() {
               Iqramlemagne to attend Leadership Summit Dhaka 2026 as honorable
               guest
             </h3>
-            {t("Read original article", "মূল প্রতিবেদন পড়ুন")} ↗︎
+            <p>
+              {t(
+                "The report names Atherious Labs among the organizations supporting Leadership Summit Dhaka 2026. The event brought attention to leadership development for students, entrepreneurs and professionals.",
+                "প্রতিবেদনে লিডারশিপ সামিট ঢাকা ২০২৬-এর সহযোগী হিসেবে অ্যাথেরিয়াস ল্যাবসের নাম উল্লেখ করা হয়েছে। শিক্ষার্থী, উদ্যোক্তা ও পেশাজীবীদের নেতৃত্বের দক্ষতা ছিল আয়োজনের মূল বিষয়।",
+              )}
+            </p>
+            <span>
+              {t("Read more on Dhaka Tribune", "ঢাকা ট্রিবিউনে আরও পড়ুন")}{" "}
+              <Arrow />
+            </span>
           </a>
         </section>
         <section className="block final">
@@ -662,15 +800,38 @@ export default function Home() {
               "নতুন ধারণা কিংবা ব্যবসায়িক চ্যালেঞ্জ নিয়ে কথা বলুন। একসঙ্গে তৈরি করি কার্যকর সমাধান।",
             )}
           </p>
+          {steps([
+            [
+              "Start with a brief",
+              "প্রয়োজন জানান",
+              "Tell us who will use the product and what they need to do.",
+              "কারা পণ্যটি ব্যবহার করবেন এবং কী কাজে লাগবে জানান।",
+            ],
+            [
+              "Review the design",
+              "ডিজাইন দেখুন",
+              "Walk through the key screens before development begins.",
+              "ডেভেলপমেন্টের আগে প্রধান স্ক্রিনগুলো দেখুন।",
+            ],
+            [
+              "Build and launch",
+              "তৈরি ও প্রকাশ",
+              "Plan testing, hosting, deployment and handover with our team.",
+              "পরীক্ষা, হোস্টিং, প্রকাশ ও হস্তান্তরের পরিকল্পনা করুন।",
+            ],
+          ])}
+          <div className="service-more">
+            {more("/services/", t("Our process", "আমাদের কাজের ধাপ"))}
+          </div>
           <div className="actions">
             <a className="outline" href={consult}>
               {t("Book a Free Consultation", "বিনামূল্যে পরামর্শ নিন")}
             </a>
             <a href="/explore/#contact">
-              {t("Start a Project", "প্রজেক্ট শুরু করুন")} ↗︎
+              {t("Start a Project", "প্রজেক্ট শুরু করুন")} <Arrow />
             </a>
             <a href="/contact/">
-              {t("Talk to Our Team", "টিমের সঙ্গে কথা বলুন")} ↗︎
+              {t("Talk to Our Team", "টিমের সঙ্গে কথা বলুন")} <Arrow />
             </a>
           </div>
         </section>
@@ -680,17 +841,19 @@ export default function Home() {
           {brand}
           <p>
             {t(
-              "AI products and custom software from Bangladesh.",
-              "বাংলাদেশের এআই পণ্য ও কাস্টম সফটওয়্যার।",
+              "We build AI tools, websites, mobile apps and automation systems in Bangladesh.",
+              "বাংলাদেশে আমরা এআই টুল, ওয়েবসাইট, মোবাইল অ্যাপ ও অটোমেশন সিস্টেম তৈরি করি।",
             )}
           </p>
           <p>Banani, Dhaka 1213, Bangladesh</p>
           <a href={mail("")}>{email}</a>
           <p>
-            <a href="https://www.facebook.com/atheriouslabs">Facebook ↗︎</a>
+            <a href="https://www.facebook.com/atheriouslabs">
+              Facebook <Arrow />
+            </a>
           </p>
           <button onClick={() => open("join", "Newsletter")}>
-            {t("Subscribe to newsletter", "নিউজলেটারে যোগ দিন")} ↗︎
+            {t("Subscribe to newsletter", "নিউজলেটারে যোগ দিন")} <Arrow />
           </button>
         </div>
         <nav>{links}</nav>
@@ -792,7 +955,7 @@ export default function Home() {
                   href={url}
                   onClick={() => dialog.current?.close()}
                 >
-                  {t(en, bd)} ↗︎
+                  {t(en, bd)} <Arrow />
                 </a>
               ))}
               {!results.length && (
@@ -837,7 +1000,7 @@ export default function Home() {
                     : "Cherry — " + choice,
                 )}
               >
-                {t("Send email request", "ইমেইলে অনুরোধ পাঠান")} ↗︎
+                {t("Send email request", "ইমেইলে অনুরোধ পাঠান")} <Arrow />
               </a>
               <p>{email}</p>
             </>
