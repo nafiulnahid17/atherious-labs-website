@@ -72,7 +72,7 @@ const nav = [
   ["Partnerships & Sponsorships", "অংশীদারিত্ব ও স্পনসরশিপ", "#partners"],
   ["Contact", "যোগাযোগ", "/contact/"],
 ];
-const consult = mail("Book a free consultation");
+const consult = "/services/#idea";
 function Arrow() {
   return (
     <svg
@@ -827,7 +827,7 @@ export default function Home() {
             <a className="outline" href={consult}>
               {t("Book a Free Consultation", "বিনামূল্যে পরামর্শ নিন")}
             </a>
-            <a href="/explore/#contact">
+            <a href="/services/#idea">
               {t("Start a Project", "প্রজেক্ট শুরু করুন")} <Arrow />
             </a>
             <a href="/contact/">

@@ -1,0 +1,300 @@
+"use client";
+import { useState, useRef, type FormEvent } from "react";
+import {
+  Globe,
+  PanelsTopLeft,
+  Smartphone,
+  BrainCircuit,
+  Workflow,
+  ShoppingBag,
+  PenTool,
+  Clapperboard,
+  ChartNoAxesCombined,
+  ArrowUpRight,
+  ArrowDown,
+  ArrowRight,
+  Menu,
+  X,
+  Mail,
+  MessageCircle,
+  CheckCircle2,
+} from "lucide-react";
+import { services } from "./catalogue";
+import "./services.css";
+const icons = [
+  PanelsTopLeft,
+  Smartphone,
+  BrainCircuit,
+  Workflow,
+  ShoppingBag,
+  PenTool,
+  Clapperboard,
+  ChartNoAxesCombined,
+];
+const address = "contact@atheriouslabs.com";
+const general = "General inquiry";
+export default function Services() {
+  const [selected, choose] = useState(general),
+    [menu, toggle] = useState(false),
+    [pending, busy] = useState(false),
+    [error, warn] = useState(""),
+    [ref, confirm] = useState("");
+  const name = useRef<HTMLInputElement>(null);
+  function start(service: string) {
+    choose(service);
+    confirm("");
+    warn("");
+    toggle(false);
+    requestAnimationFrame(() => name.current?.focus({ preventScroll: true }));
+  }
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (pending) return;
+    const form = e.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+    if (!String(data.name).trim() || !String(data.idea).trim()) {
+      warn("Please enter your name and a message.");
+      return;
+    }
+    busy(true);
+    warn("");
+    try {
+      const result = await fetch("/api/inquiry/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (result.status === 429) {
+        warn("Please wait a minute before trying again.");
+        return;
+      }
+      if (result.status === 400) {
+        warn("Please check your email and message.");
+        return;
+      }
+      const response = await result.json();
+      if (result.status !== 201 || !response.ok || !response.reference)
+        throw Error();
+      confirm(response.reference);
+      form.reset();
+      choose(general);
+    } catch {
+      warn(
+        "We couldn't confirm delivery. Your message is still here. Try again or contact us by email or WhatsApp.",
+      );
+    } finally {
+      busy(false);
+    }
+  }
+  return (
+    <div
+      className="svc"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") toggle(false);
+      }}
+    >
+      <header>
+        <a className="sbrand" href="/">
+          <img src="/home/brand.webp" alt="" />
+          Atherious Labs
+        </a>
+        <nav
+          id="service-links"
+          className={menu ? "show" : ""}
+          onClick={() => toggle(false)}
+        >
+          <a href="/">Home</a>
+          <a aria-current="page" href="#services">
+            Services
+          </a>
+          <a href="/explore/">Explore</a>
+          <a href="/about/">Company</a>
+          <a href="/contact/">Contact</a>
+        </nav>
+        <a className="sconsult" href="#idea">
+          Free consultation <ArrowUpRight />
+        </a>
+        <button
+          className="stoggle"
+          aria-controls="service-links"
+          aria-label="Menu"
+          aria-expanded={menu}
+          onClick={() => toggle(!menu)}
+        >
+          {menu ? <X /> : <Menu />}
+        </button>
+      </header>
+      <main>
+        <section className="sintro">
+          <img
+            src="/home/services.webp"
+            className="shell"
+            alt=""
+            fetchPriority="high"
+          />
+          <div>
+            <small>Professional services</small>
+            <h1>
+              Have an idea?
+              <br />
+              Let’s turn it
+              <br />
+              into reality.
+            </h1>
+            <div className="sactions">
+              <a className="sbutton" href="#idea">
+                Share your idea <ArrowUpRight />
+              </a>
+              <a href="#services">
+                Our services <ArrowDown />
+              </a>
+            </div>
+            <p>
+              <Globe />
+              Available for local and international clients.
+            </p>
+          </div>
+        </section>
+        <section id="services">
+          <small>What we do</small>
+          <h2>Explore our professional services.</h2>
+          <div className="sgrid">
+            {services.map(([title, description, features], i) => {
+              const Icon = icons[i];
+              return (
+                <article key={title}>
+                  <div>
+                    <Icon />
+                    <span>0{i + 1}</span>
+                  </div>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                  <div className="sfeatures">
+                    {features.split(" · ").map((x) => (
+                      <span key={x}>{x}</span>
+                    ))}
+                  </div>
+                  <a
+                    href="#idea"
+                    aria-label={"Discuss " + title}
+                    onClick={() => start(title)}
+                  >
+                    Discuss this service <ArrowUpRight />
+                  </a>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+        <section id="idea">
+          <div>
+            <small>Free consultation</small>
+            <h2>Let’s discuss your next big project.</h2>
+            <p>
+              Simply inbox us with your requirements. Tell us what you want to
+              build, what’s getting in the way or anything else you’d like to
+              ask.
+            </p>
+            <a href={"mailto:" + address}>
+              <Mail />
+              {address}
+            </a>
+            <a href="https://wa.me/8801303498506">
+              <MessageCircle />
+              Message us on WhatsApp
+            </a>
+          </div>
+          <div className="spad">
+            {ref ? (
+              <div role="status">
+                <CheckCircle2 />
+                <h3>We received your idea.</h3>
+                <p>
+                  Reference #{ref}. Our team can follow up using the email you
+                  provided.
+                </p>
+                <button className="sbutton" onClick={() => start(general)}>
+                  Send another message
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={submit}>
+                <h3>Share your idea</h3>
+                <label>
+                  Your name
+                  <input
+                    ref={name}
+                    name="name"
+                    autoComplete="name"
+                    required
+                    maxLength={100}
+                    placeholder="Full name"
+                  />
+                </label>
+                <label>
+                  Email address
+                  <input
+                    name="email"
+                    autoComplete="email"
+                    type="email"
+                    required
+                    maxLength={254}
+                    placeholder="you@example.com"
+                  />
+                </label>
+                <label>
+                  Company (optional)
+                  <input
+                    name="company"
+                    autoComplete="organization"
+                    maxLength={120}
+                    placeholder="Business or organization"
+                  />
+                </label>
+                <label>
+                  Service
+                  <select
+                    name="service"
+                    value={selected}
+                    onChange={(e) => choose(e.target.value)}
+                  >
+                    <option value={general}>
+                      General inquiry / Not sure yet
+                    </option>
+                    {services.map(([title]) => (
+                      <option key={title}>{title}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Your idea or question
+                  <textarea
+                    name="idea"
+                    required
+                    rows={5}
+                    maxLength={3000}
+                    placeholder="Describe your project in English or বাংলা. Include a timeline or budget if you have one."
+                  />
+                </label>
+                <input hidden name="fax" autoComplete="off" />
+                <p>
+                  We store your details to respond to your inquiry. Please leave
+                  out passwords and sensitive documents.
+                </p>
+                {error && <p role="alert">{error}</p>}
+                <button disabled={pending} className="sbutton">
+                  {pending ? "Sending…" : "Send your idea"} <ArrowRight />
+                </button>
+              </form>
+            )}
+          </div>
+        </section>
+      </main>
+      <footer>
+        <a href="/">www.atheriouslabs.com</a>
+        <a href={"mailto:" + address}>{address}</a>
+        <a href="#services">Services ↑</a>
+      </footer>
+    </div>
+  );
+}

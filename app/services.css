@@ -1,0 +1,380 @@
+@font-face {
+  font-family: LabsSans;
+  src: url("/fonts/montserrat-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+.svc {
+  --pad: clamp(22px, 5.5vw, 130px);
+  --a: #7edfff;
+  background: #00112a;
+  color: white;
+  font:
+    500 16px/1.55 LabsSans,
+    Arial,
+    sans-serif;
+}
+.svc svg {
+  width: 1.23em;
+  height: 1.23em;
+  flex-shrink: 0;
+}
+.svc :focus-visible {
+  outline: 3px solid var(--a);
+  outline-offset: 3px;
+}
+.svc header,
+.svc nav,
+.sactions,
+.svc footer,
+.sgrid article > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2vw;
+}
+.svc a,
+.svc button,
+.sintro p {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.svc header {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  width: 100%;
+  padding: 22px 4vw;
+  font-size: clamp(14px, 1vw, 20px);
+}
+.svc .sbrand {
+  font-weight: 650;
+  letter-spacing: -0.05em;
+  font-size: clamp(20px, 1.65vw, 36px);
+}
+.sbrand img {
+  width: clamp(40px, 3.6vw, 80px);
+}
+.svc nav [aria-current],
+.svc a:hover {
+  color: var(--a);
+}
+.sconsult {
+  padding: 10px 18px;
+  border: 1px solid #ffffffaa;
+  border-radius: 9px;
+}
+.svc .stoggle {
+  display: none;
+}
+.sintro {
+  min-height: max(660px, 100svh);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  padding: 110px var(--pad) 56px;
+}
+.sintro .shell,
+.sintro:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.sintro:after {
+  content: "";
+  z-index: -1;
+  background:
+    linear-gradient(#00112ac7, transparent 22%, transparent 76%, #00112a),
+    linear-gradient(90deg, #00112a8f, transparent 75%);
+}
+.svc small {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--a);
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+.svc small:before {
+  content: "";
+  width: 32px;
+  height: 1px;
+  background: currentColor;
+}
+.svc h1,
+.svc h2,
+.svc h3 {
+  font-weight: 565;
+  line-height: 1.06;
+  letter-spacing: -0.06em;
+  text-wrap: balance;
+}
+.svc h1 {
+  font-size: clamp(56px, 6.8vw, 152px);
+  margin: 24px 0 40px;
+}
+.svc h2 {
+  font-size: clamp(36px, 4.4vw, 100px);
+  margin: 20px 0 38px;
+  max-width: 21ch;
+}
+.svc h3 {
+  font-size: clamp(23px, 2vw, 46px);
+  letter-spacing: -0.04em;
+  line-height: 1.17;
+}
+.sactions {
+  justify-content: flex-start;
+  gap: 32px;
+  font-weight: 600;
+}
+.svc .sbutton {
+  background: #f4fbff;
+  color: #001735;
+  border-radius: 10px;
+  padding: 15px 22px;
+  font-weight: 650;
+  justify-content: center;
+}
+.svc .sbutton:hover {
+  background: var(--a);
+  color: #001735;
+}
+.svc button:disabled {
+  opacity: 0.65;
+}
+.svc p {
+  color: #bed1e6;
+  line-height: 1.7;
+  margin: 18px 0 26px;
+}
+.sintro p {
+  margin: 28px 0 0;
+  font-size: 14px;
+}
+.sintro p svg,
+#idea > div:first-child svg {
+  color: var(--a);
+}
+.svc #services,
+.svc #idea {
+  padding: clamp(54px, 7vw, 144px) var(--pad);
+}
+.sgrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+.sgrid article {
+  padding: clamp(24px, 3vw, 65px);
+  border: 1px solid #a4d9ff27;
+  border-radius: 20px;
+  background: linear-gradient(125deg, #0a284b, #031932);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.sgrid article > div:first-child {
+  width: 100%;
+  color: #83a4cd;
+  font-size: 14px;
+  margin-bottom: 30px;
+}
+.sgrid article > div:first-child svg {
+  width: 36px;
+  height: 36px;
+  color: var(--a);
+  stroke-width: 1.5;
+}
+.sfeatures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  font-size: 12px;
+}
+.sfeatures span {
+  background: #80cfff12;
+  color: #b1d9fa;
+  border-radius: 6px;
+  padding: 6px 9px;
+}
+.sgrid article a {
+  margin-top: 26px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--a);
+}
+.sgrid article:focus-within,
+.sgrid article:hover {
+  border-color: #7edfff88;
+}
+.svc #idea {
+  background:
+    radial-gradient(ellipse at top left, #064576, transparent 65%), #03162e;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 6vw;
+}
+#idea > div:first-child a {
+  display: flex;
+  width: fit-content;
+  margin: 20px 0;
+}
+.spad {
+  min-width: 0;
+  background: #061b35;
+  padding: clamp(22px, 3vw, 64px);
+  border-radius: 20px;
+  border: 1px solid #739ad955;
+}
+.spad form,
+.spad label {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.spad label {
+  gap: 7px;
+  font-size: 14px;
+}
+.spad input:not([hidden]),
+.spad textarea,
+.spad select {
+  width: 100%;
+  min-width: 0;
+  padding: 13px;
+  color: white;
+  font:
+    400 16px/1.5 LabsSans,
+    Arial,
+    sans-serif;
+  background: #00122b;
+  border: 1px solid #7792ac88;
+  border-radius: 8px;
+  color-scheme: dark;
+}
+.spad textarea {
+  resize: vertical;
+}
+.spad form p {
+  margin: 0;
+  font-size: 13px;
+}
+.spad [role="alert"] {
+  color: #ffbdbe;
+}
+.svc footer {
+  padding: 32px var(--pad);
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+@media (max-width: 980px) {
+  .svc .stoggle {
+    display: flex;
+    font-size: 21px;
+    padding: 6px;
+  }
+  .svc header {
+    padding: 16px 5%;
+  }
+  .svc nav {
+    display: none;
+  }
+  .svc nav.show {
+    display: grid;
+    position: absolute;
+    top: 100%;
+    right: 5%;
+    background: #031831fa;
+    padding: 18px 28px;
+    border-radius: 14px;
+    min-width: 210px;
+    gap: 0;
+  }
+  .svc nav a {
+    padding: 10px 0;
+  }
+  .sconsult {
+    margin-left: auto;
+  }
+  .svc #idea {
+    grid-template-columns: 1fr;
+  }
+  .sintro .shell {
+    object-position: 62% center;
+  }
+}
+@media (max-width: 740px) {
+  .svc .sconsult {
+    display: none;
+  }
+  .sintro {
+    padding: 0 var(--pad) 6svh;
+    min-height: max(650px, 100svh);
+    align-items: flex-end;
+  }
+  .sintro .shell {
+    height: 62%;
+    object-position: 91% center;
+  }
+  .sintro:after {
+    background: linear-gradient(
+      #00112ac9,
+      transparent 19%,
+      transparent 33%,
+      #00112a 62%
+    );
+  }
+  .sintro > div {
+    padding-top: 42svh;
+  }
+  .svc h1 {
+    font-size: clamp(39px, 11.8vw, 68px);
+    margin: 16px 0 26px;
+  }
+  .sactions {
+    gap: 15px;
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .svc .sbutton {
+    padding: 14px;
+  }
+  .sintro p {
+    margin-top: 20px;
+    font-size: 12px;
+  }
+  .sgrid {
+    grid-template-columns: 1fr;
+  }
+  .svc footer {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+  }
+  .svc #idea {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .svc #idea a {
+    font-size: 14px;
+  }
+  .svc p {
+    font-size: 15px;
+  }
+  .svc .sbrand {
+    font-size: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.svc) {
+    scroll-behavior: auto;
+  }
+}

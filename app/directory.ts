@@ -1,3 +1,4 @@
+import { services } from "./catalogue";
 import { categories } from "./navigation";
 
 export const products = [
@@ -11,15 +12,11 @@ export const products = [
 type Entry = {title:string; headline:string; description:string; sections:readonly (readonly [string,string,string?,string?])[]; action:readonly [string,string]};
 export const pages: Record<string, Entry> = {
   services: {
-    title:"AI Software Development & Automation in Bangladesh",
-    headline:"Intelligence built around your business",
-    description:"Explore AI application development, business automation, full-stack engineering and ongoing research partnerships with Atherious Labs in Bangladesh.",
-    sections:[
-      ["AI agents and automation","Which task slows your team down? We design AI automation solutions around specific decisions, such as sorting requests, extracting document details and routing exceptions to a person."],
-      ["Generative AI applications","Turn a knowledge base into a searchable assistant or prototype an AI-powered media production workflow. Define what a good answer or asset looks like before testing the system."],
-      ["Full-stack development","Our team in Bangladesh builds websites, APIs and enterprise software. We connect the interface your staff use to the information and permissions behind it."],
-      ["Research and development","For enterprise AI projects, start with a pilot. Compare accuracy, turnaround time and operating cost against the existing process before expanding.","Discuss a research partnership","/partnership/"]
-    ],action:["View services and pricing","/explore/#solutions"]
+    title:"AI, Web Development & Creative Services",
+    headline:"Have an idea? Let's turn it into reality.",
+    description:"Explore website development, mobile apps, custom AI, automation, e-commerce, branding, promotional videos and digital marketing. Share your project with Atherious Labs.",
+    sections:services.map(([name,description])=>[name,description] as const),
+    action:["Share your idea","/services/#idea"]
   },
   products:{
     title:"AI Products and Platforms",headline:"The products of Atherious Labs",
@@ -70,3 +67,4 @@ for (const [id,name,headline,description,section,text,label,url] of products) {
 export function label(path:string){
   return categories.find(([id])=>id===path)?.[1] ?? products.find(([id])=>"products/"+id===path)?.[1] ?? "Atherious Labs";
 }
+
