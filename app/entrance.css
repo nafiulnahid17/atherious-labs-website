@@ -299,3 +299,56 @@ html[data-entrance="leaving"] .ae-progress {
     animation: none;
   }
 }
+
+
+/* GX-8: responsive typography over a single wide master. */
+.ae-layer {
+  outline: none;
+  background: radial-gradient(ellipse at 50% 43%,#fff 26%,#eff7ff 59%,#bcdcff 100%);
+  font-family: Inter,system-ui,sans-serif;
+  color:#0a1931;
+}
+.ae-stage { overflow:hidden; }
+.ae-video,.ae-still {
+  inset: 48% auto auto 50%;
+  width:min(100vw,173vh);
+  height:auto;
+  max-width:none;
+  aspect-ratio:16/9;
+  transform:translate(-50%,-50%);
+  mask-image:linear-gradient(transparent 24%,rgba(0,0,0,.08) 25.5%,rgba(0,0,0,.8) 30%,black 34%,black 85%,transparent 95%),linear-gradient(to right,transparent,black 3%,black 97%,transparent);
+  mask-composite:intersect;
+}
+.ae-layer.is-fallback .ae-still {animation:none}
+.ae-grade {background:radial-gradient(ellipse at center,transparent 56%,rgba(41,143,255,.09) 100%)}
+.ae-title,.ae-chapter {position:absolute;left:0;right:0;text-align:center;pointer-events:none}
+.ae-title {top:max(3.6%,env(safe-area-inset-top));line-height:1.1}
+.ae-brand {font-weight:700;font-size:clamp(13px,2vh,22px);letter-spacing:-.025em}
+.ae-brand span,.ae-chapter span {color:#0060cf}
+.ae-headline {font-weight:760;letter-spacing:-.049em;font-size:clamp(21px,4.4vh,64px);margin:.22em auto .32em}
+.ae-tagline {font-size:clamp(11px,1.6vh,18px);color:#47627d}
+.ae-chapter {bottom:5%;display:grid;gap:.2rem}
+.ae-chapter span {font-size:11px;font-weight:700;letter-spacing:.22em}
+.ae-chapter strong {font-size:clamp(20px,3.2vh,40px);letter-spacing:-.04em;line-height:1.1}
+.ae-layer .ae-skip {background:#102743e0;box-shadow:0 4px 15px #152e4d1c;border:0;min-height:44px}
+.ae-layer .ae-skip:hover {background:#0a3669}
+@media (orientation:portrait) {
+  .ae-video,.ae-still {
+    width:max(133vh,153vw);
+    top:48%;
+    transform:translate(calc(-50% + clamp(-13%,var(--ae-shift,0%),13%)),-50%);
+  }
+  .ae-title {top:max(7%,calc(env(safe-area-inset-top) + 12px))}
+  .ae-brand {font-size:clamp(14px,4vw,22px)}
+  .ae-headline {font-size:min(8vw,4.4vh);line-height:1.04;margin-top:.42em}
+  .ae-headline span {display:block;color:#0564d8}
+  .ae-tagline {font-size:min(3.15vw,1.77vh);margin-top:1em}
+  .ae-chapter {bottom:max(12.5%,calc(env(safe-area-inset-bottom) + 76px))}
+  .ae-chapter strong {font-size:min(7vw,3.6vh)}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .ae-tagline {display:none}
+  .ae-chapter {bottom:3%}
+  .ae-title {top:3%}
+  .ae-layer .ae-skip {bottom:12px}
+}

@@ -10,7 +10,7 @@
  * Bump ENTRANCE_VERSION (and the media folder) to show a new cut to everyone.
  */
 
-export const ENTRANCE_VERSION = "v2";
+export const ENTRANCE_VERSION = "v3";
 const MEDIA_BASE = `/media/entrance/${ENTRANCE_VERSION}/`;
 
 /**
@@ -33,10 +33,16 @@ const MARKUP = `
 <div class="ae-veil" aria-hidden="true"></div>
 <div class="ae-layer" id="ae-layer" role="dialog" aria-modal="true" aria-label="Atherious Labs cinematic entrance">
   <div class="ae-stage">
-    <video class="ae-video" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" aria-hidden="true" tabindex="-1"></video>
+    <video class="ae-video" playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" aria-hidden="true" tabindex="-1"></video>
     <img class="ae-still" alt="Atherious Labs — Engineering Intelligent Systems for the Future." decoding="async" />
     <div class="ae-grade" aria-hidden="true"></div>
   </div>
+  <div class="ae-title">
+    <div class="ae-brand">Atherious Labs <span>GX-8</span></div>
+    <div class="ae-headline">Robotic Glass Octopus, <span>Taken Apart</span></div>
+    <div class="ae-tagline">Engineering Intelligent Systems for the Future</div>
+  </div>
+  <div class="ae-chapter" aria-hidden="true"><span>01 / 08</span><strong>Overview</strong></div>
   <div class="ae-edge" aria-hidden="true"></div>
   <button type="button" class="ae-skip ae-sound" aria-label="Mechanical sound" aria-pressed="false" hidden>Sound on</button>
   <button type="button" class="ae-skip" data-ae-skip>
@@ -73,7 +79,7 @@ function t(fn,ms){var id=setTimeout(fn,ms);timers.push(id);return id}
 function clear(){for(var i=0;i<timers.length;i++)clearTimeout(timers[i]);timers=[];if(raf)cancelAnimationFrame(raf);raf=0;clearTimeout(stallTimer)}
 var sound=layer.querySelector(".ae-sound");
 function pick(){
-  var tier=w.innerHeight>w.innerWidth?"mobile":"desktop";
+  var tier="desktop";
   var c=navigator.connection||navigator.mozConnection||navigator.webkitConnection||{},et=c.effectiveType;
   return {slow:!!c.saveData||et==="slow-2g"||et==="2g",src:MEDIA+tier+".mp4",poster:MEDIA+tier+".jpg"};
 }
@@ -82,9 +88,27 @@ function trapKeys(e){
   if(e.key==="Escape"){e.preventDefault();finish("skipped");return}
   if(e.key==="Tab"){e.preventDefault();(document.activeElement===skip&&!sound.hidden?sound:skip).focus({preventScroll:true})}
 }
+// Horizontal camera positions in the original 320-unit storyboard.
+var path=[[0,164],[.7,150],[1.3,128],[1.65,131],[2.2,149],[3,151],[3.7,148],[4.3,150],[5.12,166],[5.55,156],[6.1,145],[6.9,143],[7.9,145],[8.45,149],[8.96,171],[9.35,166],[10,116],[10.55,111],[11.34,161],[12.27,140],[13,139],[13.68,153],[15.37,154],[16.35,146],[17.3,156],[18.4,163],[19.4,160],[20.35,153],[21.2,148],[22.2,167],[23.1,201],[23.75,194],[24.55,169],[25.1,161]];
+var chapters=[[0,"Overview"],[3.05,"Optics"],[5.49,"Glass head"],[8.38,"Arm"],[11.05,"Core"],[13.93,"Arm roots"],[16.49,"Teardown"],[20.96,"Release"]];
+var chapter=layer.querySelector(".ae-chapter"),current=-1;
+function frame(sec){
+  var n=0;
+  while(n+1<chapters.length&&chapters[n+1][0]<=sec)n++;
+  if(n!==current){
+    chapter.firstElementChild.textContent="0"+(n+1)+" / 08";
+    chapter.lastElementChild.textContent=chapters[n][1];
+    current=n;
+  }
+  var i=1;
+  while(i<path.length-1&&path[i][0]<sec)i++;
+  var a=path[i-1],b=path[i],u=Math.min(1,(sec-a[0])/(b[0]-a[0]));
+  var x=a[1]+(b[1]-a[1])*u*u*(3-2*u);
+  layer.style.setProperty("--ae-shift",((160-x)*100/320).toFixed(4)+"%");
+}
 function progress(){
   if(state!=="playing")return;
-  var dur=video.duration||0;if(dur>0){layer.style.setProperty("--ae-p",Math.min(video.currentTime/dur,1).toFixed(4))}
+  frame(video.currentTime);var dur=video.duration||0;if(dur>0){layer.style.setProperty("--ae-p",Math.min(video.currentTime/dur,1).toFixed(4))}
   raf=requestAnimationFrame(progress);
 }
 function showStill(reason){
@@ -130,29 +154,47 @@ function start(isReplay){
   d.setAttribute("data-entrance",isReplay?"replay":"play");
   document.addEventListener("keydown",trapKeys,true);
   if(isReplay){requestAnimationFrame(function(){requestAnimationFrame(function(){if(d.getAttribute("data-entrance")==="replay")d.setAttribute("data-entrance","play")})})}
-  var focusSkip=function(){try{skip.focus({preventScroll:true})}catch(e){}};
-  if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusSkip,{once:true})}else{focusSkip()}
+  frame(0);
+  layer.tabIndex=-1;
+  layer.focus({preventScroll:true});
   if(m.slow){state="playing";showStill("network");return}
-  video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=false;
+  video.muted=false;video.defaultMuted=false;video.playsInline=true;video.loop=false;
   video.poster=m.poster;video.src=m.src;
   try{video.load()}catch(e){}
   t(function(){if(state==="loading")showStill("timeout")},4500);
-  var pr;try{pr=video.play()}catch(e){showStill("autoplay");return}
-  if(pr&&pr.catch){pr.catch(function(){if(state==="loading")showStill("autoplay")})}
+  function attempt(muted){
+    video.muted=muted;
+    function blocked(err){
+      if(state!=="loading")return;
+      if(!muted&&err.name==="NotAllowedError"){attempt(true);return}
+      showStill("autoplay");
+    }
+    try { var pr=video.play(); if(pr&&pr.catch)pr.catch(blocked) } catch(err){blocked(err)}
+  }
+  attempt(false);
 }
 video.addEventListener("playing",function(){
   clearTimeout(stallTimer);
-  if(state==="loading"){state="playing";sound.hidden=false;layer.classList.add("is-playing");raf=requestAnimationFrame(progress);
+  if(state==="loading"){state="playing";sound.hidden=false;syncSound();layer.classList.add("is-playing");raf=requestAnimationFrame(progress);
     var dur=video.duration;if(dur&&isFinite(dur)){t(function(){if(state==="playing")finish("completed")},(dur+6)*1000)}
   }
 });
 video.addEventListener("waiting",function(){if(state!=="playing")return;clearTimeout(stallTimer);stallTimer=setTimeout(function(){if(state==="playing")finish("stalled")},3200)});
 video.addEventListener("ended",function(){if(state==="playing")finish("completed")});
 video.addEventListener("error",function(){if(state==="loading"||state==="playing")showStill("error")});
-sound.addEventListener("click",function(){
-  video.muted=!video.muted;
+function syncSound(){
   sound.setAttribute("aria-pressed",String(!video.muted));
   sound.textContent=video.muted?"Sound on":"Mute";
+}
+function toggleSound(){
+  if(state!=="playing")return;
+  video.muted=!video.muted;
+  syncSound();
+  if(!video.muted)video.play().catch(function(){video.muted=true;syncSound()});
+}
+sound.addEventListener("click",toggleSound);
+layer.addEventListener("click",function(e){
+  if(video.muted&&!e.target.closest("button"))toggleSound();
 });
 skip.addEventListener("click",function(){finish(state==="fallback"?"entered":"skipped")});
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&state==="playing"&&video.paused&&!video.ended){var p=video.play();if(p&&p.catch)p.catch(function(){})}});
@@ -175,3 +217,4 @@ export default function CinematicEntrance() {
     </>
   );
 }
+
