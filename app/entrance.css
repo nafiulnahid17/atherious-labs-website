@@ -266,16 +266,9 @@ html[data-entrance="leaving"] .ae-progress {
   }
 }
 
-.ae-sound {
-  left: max(1.5rem, calc(env(safe-area-inset-left) + 1rem));
-  right: auto;
-  padding: 0 1rem;
-  min-height: 46px;
-}
-.ae-sound[hidden] { display: none; }
 @media (max-width: 640px) {
   .ae-skip { right: max(12px, env(safe-area-inset-right)); letter-spacing: .12em; }
-  .ae-sound { left: max(12px, env(safe-area-inset-left)); right: auto; }
+
 }
 
 /* Visitors who ask for less motion only see the entrance on an explicit replay,
@@ -308,7 +301,7 @@ html[data-entrance="leaving"] .ae-progress {
   font-family: Inter,system-ui,sans-serif;
   color:#0a1931;
 }
-.ae-stage { overflow:hidden; }
+.ae-stage { overflow:visible; }
 .ae-video,.ae-still {
   inset: 48% auto auto 50%;
   width:min(100vw,173vh);
@@ -351,4 +344,26 @@ html[data-entrance="leaving"] .ae-progress {
   .ae-chapter {bottom:3%}
   .ae-title {top:3%}
   .ae-layer .ae-skip {bottom:12px}
+}
+
+/* Perspective follows pointer motion independently of the video crop. */
+.ae-layer { perspective: 1050px; }
+.ae-stage { transform: var(--camera,none); transform-origin: 50% 52%; transition:none; }
+html[data-entrance="leaving"] .ae-stage {transition:transform var(--ae-leave) var(--ae-ease)}
+.ae-depth { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; mask-image:linear-gradient(transparent 13%,#000 27%,#000 76%,transparent 91%); }
+.ae-title,.ae-chapter {z-index:1}
+.ae-layer.is-prompt {cursor:pointer}
+.ae-layer.is-prompt .ae-chapter,.ae-layer.is-fallback .ae-depth,.ae-play[hidden]{display:none}
+.ae-play {
+  position:absolute; left:50%; bottom:max(13%,calc(78px + env(safe-area-inset-bottom)));
+  transform:translateX(-50%); z-index:3; display:flex; gap:.7em; align-items:center;
+  white-space:nowrap; padding:1.05em 1.65em; border:1px solid #ffffffad; border-radius:100px;
+  background:linear-gradient(115deg,#073dac,#006bea); color:white;
+  box-shadow:0 12px 34px #004fb843,inset 0 1px 2px #ffffff55;
+  font:600 clamp(14px,1.1vw,18px)/1.2 Inter,system-ui,sans-serif; cursor:pointer;
+}
+.ae-play:focus-visible {outline:3px solid #0068eb;outline-offset:4px}
+.ae-play:hover {background:#054ec6}
+@media (max-height:500px) and (orientation:landscape){
+  .ae-play {bottom:12px;padding:.78rem 1rem}
 }
