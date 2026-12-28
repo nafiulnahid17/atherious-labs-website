@@ -409,3 +409,34 @@
     scroll-behavior: auto;
   }
 }
+.sintro .tide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s;
+  filter: contrast(1.06) saturate(1.13) brightness(1.04);
+}
+@media (max-width: 740px) {
+  .sintro .tide {
+    height: 64%;
+    mask-image: linear-gradient(#000 82%, transparent);
+  }
+  .sintro:after {
+    background: linear-gradient(
+      #00112abb,
+      transparent 17%,
+      transparent 36%,
+      #00112ad9 53%,
+      #00112a 65%
+    );
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sintro .tide {
+    transition: none;
+  }
+}

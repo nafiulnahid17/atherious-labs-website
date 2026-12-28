@@ -1,4 +1,5 @@
 "use client";
+import Tide from "./Tide";
 import { useState, useRef, type FormEvent } from "react";
 import {
   Globe,
@@ -132,6 +133,7 @@ export default function Services() {
             alt=""
             fetchPriority="high"
           />
+          <Tide />
           <div>
             <small>Professional services</small>
             <h1>
