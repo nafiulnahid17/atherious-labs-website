@@ -11,6 +11,10 @@ export const products = [
 
 type Entry = {title:string; headline:string; description:string; sections:readonly (readonly [string,string,string?,string?])[]; action:readonly [string,string]};
 export const pages: Record<string, Entry> = {
+  "research": {title:"Research & Innovation",headline:"Research & Innovation",description:"Explore research questions in legal AI, voice interaction and design automation at Atherious Labs.",sections:[],action:["Contact us","/contact/"]},
+  "client-success": {title:"Client Success",headline:"Client Success",description:"Plan a pilot, define success measures and share feedback on a project with Atherious Labs.",sections:[],action:["Contact us","/contact/"]},
+  "team": {title:"Our Team",headline:"Our Team",description:"Meet founder Md. Nahid Alom and explore the disciplines behind Atherious Labs products.",sections:[],action:["Contact us","/contact/"]},
+  "founder": {title:"Founder’s Journey",headline:"Founder’s Journey",description:"From Rajshahi to Atherious Labs, follow Md. Nahid Alom’s path through design, engineering and AI.",sections:[],action:["Contact us","/contact/"]},
   services: {
     title:"AI, Web Development & Creative Services",
     headline:"Have an idea? Let's turn it into reality.",
@@ -65,6 +69,7 @@ for (const [id,name,headline,description,section,text,label,url] of products) {
   pages["products/"+id]={title:name+" | "+headline,headline,description,sections:[[section,text],...(id==="lexglobal-bd"?[["Platform access","The official platform is hosted at lexglobalbd.live. If it is unavailable, contact Atherious Labs for an update.","Visit LexGlobal BD","https://lexglobalbd.live/"] as const]:[]),["Atherious Labs products","Discover the rest of our product portfolio and projects in development.","Our Products","/products/"]],action:[label,url]};
 }
 export function label(path:string){
-  return categories.find(([id])=>id===path)?.[1] ?? products.find(([id])=>"products/"+id===path)?.[1] ?? "Atherious Labs";
+  return categories.find(([id])=>id===path)?.[1] ?? products.find(([id])=>"products/"+id===path)?.[1] ?? pages[path]?.title ?? "Atherious Labs";
 }
+
 

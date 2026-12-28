@@ -10,9 +10,9 @@ const site = {"@id":origin+"/#website"};
 export const urlFor = (path:string) => origin + (path ? "/"+path+"/" : "/");
 export function metadataFor(path:string):Metadata {
   const url=urlFor(path);
-  const title=path==="explore" ? "Product Showcase, Pricing and Leadership | Atherious Labs" :
+  const title=path==="explore" ? "Explore AI Products | Atherious Labs" :
     path ? pages[path].title + (path==="about"||path==="contact"?"":" | "+brand) : "Atherious Labs — Engineering Intelligent Systems for the Future";
-  const description=path==="explore" ? "Experience the Atherious Labs showcase, compare service pricing and send a project inquiry directly to our team." :
+  const description=path==="explore" ? "Explore LexGlobal BD, SunShot AI, Cherry, Vexora AI and LexWork. Find product links and development updates." :
     path ? pages[path].description : "Atherious Labs is a Bangladesh-born AI technology company building intelligent products, AI agents, automation solutions, software and next-generation digital platforms.";
   return {title,description,alternates:{canonical:url},
     openGraph:{type:"website",siteName:brand,title,description,url,images:[{url:logo,width:1200,height:1200,type:"image/jpeg",alt:brand+" logo"}]},
@@ -36,3 +36,4 @@ export function Schema({path}:{path:string}){
   if(path.startsWith("products/") && path!=="products/lexwork")graph.push({"@type":"SoftwareApplication","@id":url+"#software",name:label(path),description:meta.description,url,creator:org,mainEntityOfPage:{"@id":url+"#page"}});
   return <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@graph":graph}).replace(/</g,"\\u003c")}}/>;
 }
+

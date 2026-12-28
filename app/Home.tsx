@@ -60,16 +60,16 @@ const nav = [
   ["Home", "হোম", "#home"],
   ["Services", "সেবা", "/services/"],
   ["Explore", "এক্সপ্লোর", "/explore/"],
-  ["Research & Innovation", "গবেষণা ও উদ্ভাবন", "#research"],
-  ["Client Success", "ক্লায়েন্ট সাফল্য", "#clients"],
+  ["Research & Innovation", "গবেষণা ও উদ্ভাবন", "/research/"],
+  ["Client Success", "ক্লায়েন্ট সাফল্য", "/client-success/"],
   ["About Us", "আমাদের সম্পর্কে", "/about/"],
-  ["Our Team", "আমাদের টিম", "#team"],
+  ["Our Team", "আমাদের টিম", "/team/"],
   [
     "Founder's Journey",
     "প্রতিষ্ঠাতার পথচলা",
-    "https://ceo.artist.atheriouslabs.com/",
+    "/founder/",
   ],
-  ["Partnerships & Sponsorships", "অংশীদারিত্ব ও স্পনসরশিপ", "#partners"],
+  ["Partnerships & Sponsorships", "অংশীদারিত্ব ও স্পনসরশিপ", "/partnership/"],
   ["Contact", "যোগাযোগ", "/contact/"],
 ];
 const consult = "/services/#idea";
@@ -373,7 +373,7 @@ export default function Home() {
                   </div>
                 )}
               </div>
-              <a href="#partners">{t("Partnerships", "অংশীদারিত্ব")}</a>
+              <a href="/partnership/">{t("Partnerships", "অংশীদারিত্ব")}</a>
               {links[9]}
             </nav>
             <div className="tools">
@@ -710,8 +710,8 @@ export default function Home() {
               ],
             ])}
             <div className="actions">
-              {more("/services/", t("Services", "সেবা"))}
-              <a href={mail("My project with Atherious Labs")}>
+              {more("/client-success/", t("Client Success", "ক্লায়েন্ট সাফল্য"))}
+              <a href="/client-success/#message">
                 {t("Share your experience", "অভিজ্ঞতা জানান")} <Arrow />
               </a>
             </div>
@@ -754,7 +754,7 @@ export default function Home() {
           ])}
           <div className="actions">
             {more("/partnership/", t("Partnerships", "অংশীদারিত্ব"))}
-            <a href={mail("Partnership proposal")}>
+            <a href="/partnership/#message">
               {t("Become a Partner", "অংশীদার হোন")} <Arrow />
             </a>
           </div>
@@ -1029,3 +1029,4 @@ export default function Home() {
     </div>
   );
 }
+

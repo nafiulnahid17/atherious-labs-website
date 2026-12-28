@@ -123,7 +123,12 @@ export default function Services() {
           </a>
           <a href="#pricing">Pricing</a>
           <a href="/explore/">Explore</a>
-          <a href="/about/">Company</a>
+          <a href="/research/">Research</a>
+          <a href="/client-success/">Client Success</a>
+          <a href="/about/">About Us</a>
+          <a href="/team/">Our Team</a>
+          <a href="/founder/">Founder’s Journey</a>
+          <a href="/partnership/">Partnerships</a>
           <a href="/contact/">Contact</a>
         </nav>
         <a className="sconsult" href="#idea">
@@ -418,3 +423,4 @@ export default function Services() {
     </div>
   );
 }
+

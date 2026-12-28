@@ -1,5 +1,6 @@
 "use client";
 
+import Lab from "../Lab";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
@@ -188,7 +189,7 @@ function StudioObjects() {
   );
 }
 
-export default function HomePage() {
+function HomePage() {
   const mainRef = useRef<HTMLDivElement>(null);
   const [introVisible, setIntroVisible] = useState<boolean>(HERO_INTRO_ENABLED);
   const [activeChapter, setActiveChapter] = useState(0);
@@ -1137,4 +1138,10 @@ export default function HomePage() {
       />
     </div>
   );
+}
+
+export default function ExplorePage(){
+ const [legacy,setLegacy]=useState(false);
+ useEffect(()=>{if(location.hash && location.hash!=="portfolio")setLegacy(true)},[]);
+ return legacy?<HomePage/>:<Lab path="explore"/>;
 }

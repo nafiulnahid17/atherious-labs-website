@@ -1,3 +1,4 @@
+import Lab from "../Lab";
 import Services from "../Services";
 import { notFound } from "next/navigation";
 import { categories } from "../navigation";
@@ -18,6 +19,7 @@ export default async function Directory(props:Props){
   const path=await route(props);
   const {headline,description,sections,action}=pages[path];
   if(path==="services") return <><Schema path="services"/><Services/></>;
+  if(["research","client-success","about","team","founder","partnership","contact"].includes(path)) return <><Schema path={path}/><Lab path={path}/></>;
   const links=categories.map(([slug,name])=><a key={slug} href={"/"+slug+"/"} aria-current={slug===path?"page":undefined}>{name}</a>);
   return <div className="lab">
     <Schema path={path}/>
@@ -31,4 +33,5 @@ export default async function Directory(props:Props){
     <footer><a href="/">Atherious Labs</a><nav aria-label="Footer">{links}</nav></footer>
   </div>;
 }
+
 

@@ -1,0 +1,395 @@
+@font-face {
+  font-family: Ocean;
+  src: url(/fonts/montserrat-latin-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+.labx {
+  --blue: #69e5ff;
+  --line: #ffffff29;
+  --pad: max(6vw, (100vw - 1280px)/2);
+  background: #00112b;
+  color: white;
+  font:
+    500 16px/1.6 Ocean,
+    Arial,
+    sans-serif;
+  overflow: clip;
+}
+.labx a,
+.labx button,
+.labx summary {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  font: inherit;
+}
+.labx button {
+  background: none;
+  border: 0;
+  display: flex;
+}
+.labx header,
+.labx header nav,
+.labx .quote,
+.labx summary,
+.labx .lxbrand,
+.labx .go {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.labx header {
+  position: absolute;
+  z-index: 5;
+  width: 100%;
+  padding: 24px 3%;
+  gap: 24px;
+  font-size: 14px;
+  font-weight: 600;
+  background: linear-gradient(#00112be6, transparent);
+}
+.labx .lxbrand {
+  font-size: clamp(18px, 1.6vw, 26px);
+  letter-spacing: -0.045em;
+  margin-right: auto;
+  white-space: nowrap;
+}
+.labx .lxbrand img {
+  object-fit: contain;
+}
+.labx header nav {
+  gap: 1.5vw;
+  margin-right: auto;
+}
+.labx summary {
+  list-style: none;
+}
+.labx .quote {
+  border: 1px solid #ffffffab;
+  padding: 9px 14px;
+  border-radius: 8px;
+}
+.labx header button {
+  display: none;
+}
+.labx details {
+  position: relative;
+}
+.labx details div,
+.labx aside {
+  position: absolute;
+  top: 110%;
+  right: 0;
+  background: #031b38f7;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px;
+  min-width: 210px;
+  box-shadow: 0 24px 50px #00102677;
+}
+.labx aside {
+  right: 4vw;
+  top: 90%;
+  max-height: 75dvh;
+  overflow: auto;
+}
+.labx details a,
+.labx aside a {
+  display: block;
+  padding: 10px 14px;
+}
+.labx a:hover,
+.labx summary:hover,
+.labx [aria-current] {
+  color: var(--blue);
+}
+.labx .lxhero {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(150px, 14vw, 235px) var(--pad) clamp(80px, 9vw, 160px);
+  background: #00112b;
+}
+.labx .lxhero > img,
+.labx .lxhero:before {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 71%;
+  height: 100%;
+  z-index: -2;
+  object-fit: cover;
+}
+.labx .lxhero:before {
+  content: "";
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #00112b, rgba(0, 17, 43, 0.72) 22%, transparent 62%),
+    linear-gradient(transparent 65%, #00112b);
+}
+.labx:is(.lx-team, .lx-founder, .lx-partnership) .lxhero > img {
+  width: 57%;
+  object-position: center 25%;
+}
+.labx:is(.lx-team, .lx-founder, .lx-partnership) .lxhero:before {
+  width: 57%;
+}
+.labx h1,
+.labx h2,
+.labx h3 {
+  font-weight: 600;
+  line-height: 1.07;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.labx h1 {
+  font-size: clamp(50px, 5.7vw, 96px);
+  max-width: 10em;
+  margin: 20px 0;
+}
+.labx p {
+  color: #bed2eb;
+  max-width: 64ch;
+  margin: 18px 0 24px;
+  line-height: 1.7;
+}
+.labx .lxhero p {
+  max-width: min(43vw, 510px);
+  font-size: clamp(16px, 1.25vw, 20px);
+}
+.labx small {
+  color: var(--blue);
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  font-weight: 650;
+}
+.labx .go {
+  width: fit-content;
+  background: white;
+  color: #00112b;
+  padding: 14px 21px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 650;
+  gap: 18px;
+}
+.labx .go:hover {
+  color: #00112b;
+  background: var(--blue);
+}
+.labx section,
+.labx footer {
+  padding: 64px var(--pad) 90px;
+}
+.labx h2 {
+  font-size: clamp(34px, 4vw, 65px);
+  margin-bottom: 36px;
+}
+.labx h3 {
+  font-size: clamp(25px, 2.4vw, 39px);
+}
+.labx article,
+.labx footer,
+.labx #message {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 5%;
+  border-top: 1px solid var(--line);
+  padding-block: 42px;
+}
+.labx section a,
+.labx footer a {
+  font-size: 15px;
+  color: var(--blue);
+  font-weight: 600;
+}
+.labx section a:hover,
+.labx footer a:hover {
+  text-decoration: underline;
+}
+.labx .filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 40px;
+}
+.labx .filters button {
+  padding: 9px 15px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  font-size: 14px;
+}
+.labx .filters [aria-pressed="true"] {
+  background: var(--blue);
+  color: #00112b;
+}
+.labx .gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 48px 24px;
+}
+.labx .gallery article {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+}
+.labx .gallery img {
+  aspect-ratio: 4/3;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 18px;
+  margin-bottom: 10px;
+  transition: transform 0.35s;
+}
+.labx .gallery article:hover img {
+  transform: translateY(-5px);
+}
+.labx .gallery p {
+  margin: 0 0 auto;
+}
+.labx .gallery article div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.labx #message,
+.labx footer {
+  grid-template-columns: 1fr 1fr;
+  padding-block: 80px;
+  gap: 48px;
+}
+.labx #message {
+  background: radial-gradient(ellipse at top left, #003860, transparent 70%);
+}
+.labx #message h2 {
+  margin-top: 20px;
+}
+.labx form,
+.labx footer nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  font-size: 14px;
+}
+.labx label:not(:nth-child(2), :nth-child(3)),
+.labx form p,
+.labx form button {
+  grid-column: 1/-1;
+}
+.labx input:not([hidden]),
+.labx select,
+.labx textarea {
+  display: block;
+  background: #00142c;
+  color: white;
+  font: inherit;
+  font-size: 16px;
+  border: 1px solid #54738d;
+  border-radius: 9px;
+  width: 100%;
+  padding: 13px;
+  margin-top: 6px;
+}
+.labx footer strong {
+  font-size: 26px;
+  letter-spacing: -0.05em;
+}
+.labx footer a {
+  color: white;
+}
+@media (max-width: 1270px) {
+  .labx header nav {
+    display: none;
+  }
+  .labx header button {
+    display: flex;
+  }
+}
+@media (max-width: 960px) {
+  .labx .gallery {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .labx #message,
+  .labx footer {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 720px) {
+  .labx header {
+    padding: 18px 5%;
+  }
+  .labx .quote {
+    display: none;
+  }
+  .labx .lxbrand img {
+    width: 32px;
+  }
+  .labx .lxhero {
+    padding-top: 75vw;
+    padding-bottom: 32px;
+  }
+  .labx .lxhero > img,
+  .labx .lxhero:before,
+  .labx:is(.lx-team, .lx-founder, .lx-partnership) .lxhero > img,
+  .labx:is(.lx-team, .lx-founder, .lx-partnership) .lxhero:before {
+    width: 100%;
+    height: 83vw;
+  }
+  .labx .lxhero:before {
+    background: linear-gradient(
+      #00112b99,
+      transparent 32%,
+      transparent 58%,
+      #00112b
+    );
+  }
+  .labx:is(.lx-team, .lx-founder, .lx-partnership) .lxhero > img {
+    object-position: 50% 16%;
+  }
+  .labx h1 {
+    font-size: clamp(40px, 11vw, 62px);
+    margin: 14px 0;
+  }
+  .labx .lxhero p {
+    max-width: none;
+  }
+  .labx article,
+  .labx .gallery,
+  .labx form {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .labx .gallery {
+    gap: 46px;
+  }
+  .labx section,
+  .labx footer,
+  .labx #message {
+    padding-block: 46px;
+  }
+  .labx article {
+    padding-block: 28px;
+  }
+  .labx .filters button {
+    font-size: 12px;
+    padding: 9px 12px;
+  }
+  .labx footer nav {
+    grid-template-columns: 1fr;
+  }
+  .labx small {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .labx .gallery article:hover img {
+    transform: none;
+  }
+}
+@media(min-width:721px){.labx h1{max-width:49vw}}
+@media(max-width:720px){
+ .labx:is(.lx-team,.lx-founder,.lx-partnership) .lxhero>img{top:48px;height:calc(83vw - 48px)}
+ .labx:is(.lx-team,.lx-founder,.lx-partnership) .lxhero:before{background:linear-gradient(#00112b 48px,transparent 35%,transparent 61%,#00112b)}
+}

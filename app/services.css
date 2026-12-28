@@ -307,7 +307,7 @@
   font-size: 14px;
   flex-wrap: wrap;
 }
-@media (max-width: 980px) {
+@media (max-width: 1480px) {
   .svc .stoggle {
     display: flex;
     font-size: 21px;
@@ -320,6 +320,7 @@
     display: none;
   }
   .svc nav.show {
+    max-height:75dvh; overflow:auto; max-width:90vw;
     display: grid;
     position: absolute;
     top: 100%;
@@ -536,3 +537,6 @@
     margin-top: 6px;
   }
 }
+
+@media(min-width:1481px){.svc nav{gap:1.1vw;font-size:0.93vw}}
+
