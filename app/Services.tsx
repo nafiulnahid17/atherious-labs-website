@@ -20,7 +20,7 @@ import {
   MessageCircle,
   CheckCircle2,
 } from "lucide-react";
-import { services } from "./catalogue";
+import { services, specialties, packages } from "./catalogue";
 import "./services.css";
 const icons = [
   PanelsTopLeft,
@@ -36,12 +36,16 @@ const address = "contact@atheriouslabs.com";
 const general = "General inquiry";
 export default function Services() {
   const [selected, choose] = useState(general),
+    [tier, setTier] = useState(""),
+    [detail, setDetail] = useState(""),
     [menu, toggle] = useState(false),
     [pending, busy] = useState(false),
     [error, warn] = useState(""),
     [ref, confirm] = useState("");
   const name = useRef<HTMLInputElement>(null);
-  function start(service: string) {
+  function start(service: string, item = "", plan = tier) {
+    setTier(plan);
+    setDetail(item);
     choose(service);
     confirm("");
     warn("");
@@ -57,6 +61,13 @@ export default function Services() {
       warn("Please enter your name and a message.");
       return;
     }
+    const prefix = [
+      detail && "Sub-service: " + detail,
+      tier && "Package preference: " + tier,
+    ]
+      .filter(Boolean)
+      .join("\n");
+    if (prefix) data.idea = prefix + "\n\n" + data.idea;
     busy(true);
     warn("");
     try {
@@ -79,6 +90,8 @@ export default function Services() {
       confirm(response.reference);
       form.reset();
       choose(general);
+      setTier("");
+      setDetail("");
     } catch {
       warn(
         "We couldn't confirm delivery. Your message is still here. Try again or contact us by email or WhatsApp.",
@@ -108,6 +121,7 @@ export default function Services() {
           <a aria-current="page" href="#services">
             Services
           </a>
+          <a href="#pricing">Pricing</a>
           <a href="/explore/">Explore</a>
           <a href="/about/">Company</a>
           <a href="/contact/">Contact</a>
@@ -160,6 +174,9 @@ export default function Services() {
         <section id="services">
           <small>What we do</small>
           <h2>Explore our professional services.</h2>
+          <a href="#pricing" className="price-jump">
+            View pricing estimates <ArrowDown />
+          </a>
           <div className="sgrid">
             {services.map(([title, description, features], i) => {
               const Icon = icons[i];
@@ -185,17 +202,75 @@ export default function Services() {
                       <span key={x}>{x}</span>
                     ))}
                   </div>
-                  <a
-                    href="#idea"
-                    aria-label={"Discuss " + title}
-                    onClick={() => start(title)}
-                  >
-                    Discuss this service <ArrowUpRight />
-                  </a>
+                  <details className="subservices">
+                    <summary>
+                      Explore all {specialties[title].length} sub-services
+                    </summary>
+                    {specialties[title].map((item) => (
+                      <a
+                        key={item}
+                        href="#idea"
+                        onClick={() => start(title, item)}
+                      >
+                        {item}
+                        <ArrowUpRight />
+                      </a>
+                    ))}
+                  </details>
+                  <div className="service-actions">
+                    <a
+                      href="#pricing"
+                      onClick={() => {
+                        choose(title);
+                        setDetail("");
+                      }}
+                    >
+                      View pricing
+                    </a>
+                    <a
+                      href="#idea"
+                      aria-label={"Discuss " + title}
+                      onClick={() => start(title)}
+                    >
+                      Discuss this service <ArrowUpRight />
+                    </a>
+                  </div>
                 </article>
               );
             })}
           </div>
+        </section>
+        <section id="pricing">
+          <small>Pricing guide · USD</small>
+          <h2>Plan your project.</h2>
+          <p>
+            These prices are estimates. Your exact quote depends on the service,
+            the work involved and your specific requirements. Book a free
+            consultation to confirm the scope and price.
+          </p>
+          <div className="price-cards">
+            {packages.map(([label, price, example]) => (
+              <article key={label}>
+                <h3>{label}</h3>
+                <strong>{price}</strong>
+                <p>{example}</p>
+                <a
+                  className="sbutton"
+                  href="#idea"
+                  aria-label={"Free consultation for " + label}
+                  onClick={() => start(selected, detail, label)}
+                >
+                  Free consultation <ArrowUpRight />
+                </a>
+              </article>
+            ))}
+          </div>
+          <p className="price-note">
+            Not sure which package fits?{" "}
+            <a href="#idea" onClick={() => start(selected, detail, "")}>
+              Request a custom quote <ArrowRight />
+            </a>
+          </p>
         </section>
         <section id="idea">
           <div>
@@ -267,7 +342,10 @@ export default function Services() {
                   <select
                     name="service"
                     value={selected}
-                    onChange={(e) => choose(e.target.value)}
+                    onChange={(e) => {
+                      choose(e.target.value);
+                      setDetail("");
+                    }}
                   >
                     <option value={general}>
                       General inquiry / Not sure yet
@@ -277,13 +355,43 @@ export default function Services() {
                     ))}
                   </select>
                 </label>
+                {selected !== general && (
+                  <label>
+                    Sub-service (optional)
+                    <select
+                      value={detail}
+                      onChange={(e) => setDetail(e.target.value)}
+                    >
+                      <option value="">Not sure yet / Multiple needs</option>
+                      {specialties[selected as keyof typeof specialties]?.map(
+                        (item) => (
+                          <option key={item}>{item}</option>
+                        ),
+                      )}
+                    </select>
+                  </label>
+                )}
+                <label>
+                  Package preference (optional)
+                  <select
+                    value={tier}
+                    onChange={(e) => setTier(e.target.value)}
+                  >
+                    <option value="">Custom quote / Not sure yet</option>
+                    {packages.map(([label, price]) => (
+                      <option key={label} value={label}>
+                        {label} · {price} estimate
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <label>
                   Your idea or question
                   <textarea
                     name="idea"
                     required
                     rows={5}
-                    maxLength={3000}
+                    maxLength={2800}
                     placeholder="Describe your project in English or বাংলা. Include a timeline or budget if you have one."
                   />
                 </label>
@@ -294,7 +402,8 @@ export default function Services() {
                 </p>
                 {error && <p role="alert">{error}</p>}
                 <button disabled={pending} className="sbutton">
-                  {pending ? "Sending…" : "Send your idea"} <ArrowRight />
+                  {pending ? "Sending…" : "Request free consultation"}{" "}
+                  <ArrowRight />
                 </button>
               </form>
             )}
