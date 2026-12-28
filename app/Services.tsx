@@ -163,9 +163,18 @@ export default function Services() {
               const Icon = icons[i];
               return (
                 <article key={title}>
-                  <div>
-                    <Icon />
-                    <span>0{i + 1}</span>
+                  <div className="svc-art" aria-hidden="true">
+                    <img
+                      src={`/services/${i + 1}.webp`}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      width="824"
+                      height="458"
+                    />
+                    <span>
+                      <Icon /> 0{i + 1}
+                    </span>
                   </div>
                   <h3>{title}</h3>
                   <p>{description}</p>
