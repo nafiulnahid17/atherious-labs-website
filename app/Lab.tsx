@@ -2,6 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { ArrowUpRight, Menu, X, ChevronDown } from "lucide-react";
 import "./lab.css";
+import People from "./People";
 
 const nav: Record<string, string> = {
   "": "Home",
@@ -537,11 +538,12 @@ export default function Lab({ path }: { path: string }) {
         )}
       </header>
       <main>
+        {path === "team" ? <People /> : <>
         <div className="lxhero">
           <img
             src={img}
             fetchPriority="high"
-            alt={path === "team" || path === "founder" ? "Md. Nahid Alom" : ""}
+            alt={path === "founder" ? "Md. Nahid Alom" : ""}
           />
           <div>
             <small>{nav[path]}</small>
@@ -577,6 +579,7 @@ export default function Lab({ path }: { path: string }) {
           </section>
         )}
         {path in paths && <Inquiry path={path} />}
+      </>}
       </main>
       <footer>
         <div>

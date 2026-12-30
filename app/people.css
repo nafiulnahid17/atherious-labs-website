@@ -1,0 +1,52 @@
+.lx-team .people {
+  padding: 118px var(--pad) 76px;
+  background: radial-gradient(ellipse 65% 420px at top, #063765, transparent);
+}
+.peopleIntro, .peopleMark { text-align: center; }
+.peopleMark, .peopleIntro h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.peopleMark { font-size: clamp(20px, 2vw, 30px); letter-spacing: -.04em; font-weight: 600; }
+.peopleMark img { object-fit: contain; }
+.lx-team .peopleIntro h1 { max-width: none; margin: 16px auto; }
+.peopleIntro svg { width: .86em; height: .86em; color: var(--blue); stroke-width: 1.6; }
+.lx-team .peopleIntro p { margin: 0 auto 42px; }
+.peoplePair {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: clamp(18px,4vw,64px);
+}
+.peoplePair {
+  position: relative;
+  max-width: 1050px;
+  margin: auto;
+}
+.peoplePair::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  border-left: 1px solid var(--line);
+}
+.peoplePair img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 18px;
+  margin-bottom: 22px;
+}
+.lx-team .people h2 { margin: 8px 0 22px; font-size: clamp(27px,3vw,46px); }
+.lx-team .peoplePair p { margin: 0 0 14px; }
+.lx-team .peoplePair a { color: var(--blue); }
+.peoplePair a:hover { text-decoration: underline; }
+@media(max-width: 680px) {
+  .peoplePair { grid-template-columns: 1fr; gap: 36px; }
+  .peoplePair::after { display: none; }
+  .peopleMark img { width: 50px; height: 46px; }
+  .lx-team .peopleIntro h1 { font-size: clamp(32px,10vw,52px); }
+}
