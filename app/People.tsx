@@ -10,7 +10,7 @@ export default function People() {
           <span>Atherious Labs</span>
         </div>
         <h1><Users aria-hidden="true" /> Our team</h1>
-        <p>Meet our founder and brand ambassador.</p>
+        <p>Meet the people behind Atherious Labs and LexGlobal BD.</p>
       </div>
       <div className="peoplePair">
         <div>
@@ -26,6 +26,18 @@ export default function People() {
           <h2>Somaya Harun</h2>
           <p>Miss Bangladesh 2023 · Miss Earth BD 2025</p>
           <p>Somaya represents Atherious Labs in films and campaigns that introduce our products to new audiences.</p>
+        </div>
+        <div>
+          <img src="/lab/raihan-naim.webp" alt="Raihan Naim" loading="lazy" />
+          <small>Managing Director · LexGlobal BD</small>
+          <h2>Raihan Naim</h2>
+          <p>Raihan leads LexGlobal BD, a platform that helps people research legal questions and draft documents.</p>
+        </div>
+        <div>
+          <img src="/lab/anik-ekhtiar.webp" alt="Anik Ekhtiar" loading="lazy" />
+          <small>Public Speaker &amp; Media Representative</small>
+          <h2>Anik Ekhtiar</h2>
+          <p>Anik represents Atherious Labs at public events and speaks with the media about the lab’s work.</p>
         </div>
       </div>
     </div>

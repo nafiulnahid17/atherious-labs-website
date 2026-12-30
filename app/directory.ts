@@ -13,7 +13,7 @@ type Entry = {title:string; headline:string; description:string; sections:readon
 export const pages: Record<string, Entry> = {
   "research": {title:"Research & Innovation",headline:"Research & Innovation",description:"Explore research questions in legal AI, voice interaction and design automation at Atherious Labs.",sections:[],action:["Contact us","/contact/"]},
   "client-success": {title:"Client Success",headline:"Client Success",description:"Plan a pilot, define success measures and share feedback on a project with Atherious Labs.",sections:[],action:["Contact us","/contact/"]},
-  "team": {title:"Our Team",headline:"Our Team",description:"Meet Md.Nahid (The Artist), Founder & CEO of Atherious Labs, and Somaya Harun, our Brand Ambassador.",sections:[],action:["Contact us","/contact/"]},
+  "team": {title:"Our Team",headline:"Our Team",description:"Meet Md.Nahid (The Artist), Somaya Harun, Raihan Naim and Anik Ekhtiar from Atherious Labs and LexGlobal BD.",sections:[],action:["Contact us","/contact/"]},
   "founder": {title:"Founder’s Journey",headline:"Founder’s Journey",description:"From Rajshahi to Atherious Labs, follow Md. Nahid Alom’s path through design, engineering and AI.",sections:[],action:["Contact us","/contact/"]},
   services: {
     title:"AI, Web Development & Creative Services",
