@@ -1,0 +1,72 @@
+.lx-team .people {
+  padding: 118px var(--pad) 76px;
+  background: radial-gradient(ellipse 65% 420px at top, #063765, transparent);
+}
+.peopleIntro, .peopleMark { text-align: center; }
+.peopleMark, .peopleIntro h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.peopleMark { font-size: clamp(20px, 2vw, 30px); letter-spacing: -.04em; font-weight: 600; }
+.peopleMark img { object-fit: contain; }
+.lx-team .peopleIntro h1 { max-width: none; margin: 16px auto; }
+.peopleIntro svg { width: .86em; height: .86em; color: var(--blue); stroke-width: 1.6; }
+.lx-team .peopleIntro p { margin: 0 auto 42px; }
+.peoplePair, .peopleRow {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: clamp(18px,4vw,64px);
+}
+.peoplePair {
+  position: relative;
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 44px;
+}
+.peoplePair::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 48px 50%;
+  border-left: 1px solid var(--line);
+}
+.peoplePair img, .peopleRow li > div {
+  display: block;
+  width: 100%;
+  aspect-ratio: 6/5;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 18px;
+  margin-bottom: 22px;
+}
+.lx-team .people h2 { margin: 8px 0 22px; font-size: clamp(27px,3vw,46px); }
+.lx-team .peoplePair p { margin: 0 0 14px; }
+.lx-team .peoplePair a { color: var(--blue); }
+.peoplePair a:hover { text-decoration: underline; }
+.lx-team .peopleRow {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 20px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.peopleRow li > div {
+  aspect-ratio: 4/5;
+  background: linear-gradient(145deg,#0b335b,#061d39);
+  display: grid;
+  place-items: center;
+}
+.peopleRow svg { color: #81c5e4; width: 32%; height: auto; stroke-width: 1; }
+.lx-team .peopleRow h3 { font-size: clamp(18px,1.6vw,24px); margin: 0; }
+.lx-team .peopleRow p { margin: 8px 0; font-size: 14px; }
+@media(max-width: 900px) {
+  .lx-team .peopleRow { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(72vw,260px); overflow-x: auto; scroll-snap-type: x proximity; }
+  .peopleRow li { scroll-snap-align: start; }
+}
+@media(max-width: 680px) {
+  .peoplePair { grid-template-columns: 1fr; gap: 36px; }
+  .peoplePair::after { display: none; }
+  .peopleMark img { width: 50px; height: 46px; }
+  .lx-team .peopleIntro h1 { font-size: clamp(32px,10vw,52px); }
+}
